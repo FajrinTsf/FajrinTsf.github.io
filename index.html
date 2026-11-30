@@ -84,7 +84,14 @@ button{font:inherit;cursor:pointer}
 .pkc.on{border-color:var(--gr);background:var(--soft);box-shadow:0 0 0 2px var(--gr)}
 .pkc b{font-size:1.02rem;line-height:1.25}.pkc .mut{font-size:.85rem}
 .pki{width:26px;height:26px;border-radius:50%;background:var(--gr);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700}.md input[type=text]{font:inherit;width:100%;padding:8px;border:1px solid var(--mut);border-radius:4px;background:var(--bg);color:var(--ink)}
-.cert{padding-bottom:40px}.cert::after{content:"© 2026 @ファジュリン";position:absolute;right:18px;bottom:12px;font-size:.75rem;color:rgba(0,0,0,.45);pointer-events:none}
+.cert{padding-bottom:60px}.cert::after{content:"© 2026 @ファジュリン · Simulasi JFT-Basic A2";position:absolute;left:24px;right:24px;bottom:14px;padding-top:8px;border-top:1px solid #cbd5e1;text-align:right;font-size:.95rem;font-weight:700;color:#475569;pointer-events:none}
+
+.wm{margin:36px 0 8px;padding-top:12px;border-top:2px solid var(--gr);text-align:center;font-size:1.05rem;font-weight:700;color:var(--ink)}
+.qw{position:relative;display:inline-block;max-width:100%}.qw .zm{position:absolute;right:8px;bottom:18px}.qimg.qimg{cursor:zoom-in}
+.zm{cursor:zoom-in;background:rgba(0,0,0,.65);color:#fff;border-radius:6px;padding:2px 7px;font-size:.9rem;margin-left:6px;vertical-align:middle;user-select:none}
+.zv{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:10px;background:rgba(0,0,0,.93);z-index:40}
+.zb{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.zb .zl{color:#fff;min-width:56px;text-align:center}
+.zs{flex:1;min-height:0;display:flex;overflow:auto;touch-action:pan-x pan-y;cursor:grab}.zs img{margin:auto;display:block;background:#fff}
 </style>
 </head>
 <body>
@@ -166,7 +173,7 @@ function norm(a){return a.map(function(x){var o=(x.o||[]).map(function(t){return
  if(typeof x.doc==="string"){m=x.doc.match(/^<b>(.*?)<\/b>([\s\S]*)$/);if(m){dt=m[1];dx=m[2]}else dx=x.doc}
  return {s:x.s|0,q:String(x.q||""),pic:String(x.pic||""),img:x.img||"",dt:dt,dx:dx,audio:String(x.audio||""),aud:x.aud||"",o:o,a:x.a|0,e:String(x.e||""),og:!!x.og||o.some(function(p){return p.img})}})}
 function bl(id){return /^[0-9a-f]{32}$/.test(id||"")&&BL[id]?BL[id]:""}
-function oh(o){var u=bl(o.img);return (u?'<img class="oimg" src="'+u+'" alt=""> ':'')+esc(o.t)}
+function oh(o){var u=bl(o.img);return (u?'<img class="oimg" src="'+u+'" alt=""><span class="zm" title="Perbesar gambar">🔍</span> ':'')+esc(o.t)}
 function toast(m){var t=document.getElementById("ts");if(!t){t=document.createElement("div");t.id="ts";t.className="ts";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},3500)}
 function pick(acc,cb){var i=document.createElement("input");i.type="file";i.accept=acc;i.onchange=function(){if(i.files[0])cb(i.files[0])};i.click()}
 function up(f,type){if(!assets){toast("Unggah file tidak tersedia");return Promise.reject()}return assets.upload(f,type?{type:type}:undefined).then(function(r){return r.id}).catch(function(e){toast("Gagal unggah: "+(e&&e.code||"error"));throw e})}
@@ -181,7 +188,7 @@ function renderPk(){if(pv){pkList();return}var s=document.getElementById("pk");i
  if(!l.some(function(p){return p.id===pid}))pid=l[0].id;
  s.innerHTML=l.map(function(p,i){return '<button type="button" class="pkc'+(p.id===pid?' on':'')+'" data-p="'+esc(p.id)+'"><span class="pki">'+(i+1)+'</span><b>'+esc(p.name)+'</b><span class="mut">'+p.items.length+' soal</span></button>'}).join("");
  [].forEach.call(s.querySelectorAll(".pkc"),function(b){b.onclick=function(){pid=b.dataset.p;[].forEach.call(s.querySelectorAll(".pkc"),function(x){x.classList.toggle("on",x===b)});rc()}});rc()}
-function save(){if(saving)return;var snap=JSON.parse(JSON.stringify(ed));if(JSON.stringify(snap).length>230000){toast("Paket terlalu besar (maks ±230 KB teks). Pecah menjadi paket lain");return}saving=true;
+function save(){if(saving)return;ed=ed.map(function(x,i){return [x,i]}).sort(function(a,b){return a[0].s-b[0].s||a[1]-b[1]}).map(function(p){return p[0]});var snap=JSON.parse(JSON.stringify(ed));if(JSON.stringify(snap).length>230000){toast("Paket terlalu besar (maks ±230 KB teks). Pecah menjadi paket lain");return}saving=true;
  (db&&eid?db.collection("packs").doc(eid).update({items:snap,updated:Date.now()}):Promise.reject({code:"no_db"})).then(function(){toast("Tersimpan")}).catch(function(e){toast("Gagal menyimpan: "+(e&&e.code||"error"))}).then(function(){saving=false;admList()})}
 function mk(n,items){db.collection("packs").doc(nid()).set({name:n,items:items,o:Date.now(),updated:Date.now()}).then(function(){toast("Paket dibuat")}).catch(er)}
 function askName(t,v,cb,ok){var o=modal('<b>'+t+'</b><div class="ff"><input type="text" id="nmv" maxlength="60"></div><div class="row"><button class="btn pri" id="y">Simpan</button><button class="btn" id="n">Batal</button></div>'),i=o.querySelector("#nmv");i.value=v;i.focus();o.querySelector("#n").onclick=closeM;o.querySelector("#y").onclick=function(){var n=i.value.trim();if(!n&&!ok){toast("Nama paket wajib diisi");return}closeM();cb(n)}}
@@ -207,8 +214,8 @@ function admList(){pv=false;closeM();arm();var cnt=[0,0,0,0];ed.forEach(function
  var h='<div class="adm"><h1>Paket: '+esc(curName())+'</h1><p class="mut">Setiap simpan langsung tersimpan ke paket ini dan dipakai murid yang memilihnya.</p><div class="warn">'+SEC.map(function(s,i){return '<b>'+TN[i]+'</b>: '+cnt[i]}).join(" · ")+'<br><b>Total: '+ed.length+'</b></div><div class="row"><button class="btn pri" id="nw">+ Soal baru</button><button class="btn" id="ex">Ekspor</button><button class="btn" id="im">Impor</button><button class="btn" id="rs">Muat soal bawaan</button><button class="btn" id="cl">Ganti login</button><button class="btn" id="bk">‹ Daftar paket</button></div><div class="row" style="margin:12px 0">';
  [-1,0,1,2,3].forEach(function(t){h+='<button class="btn'+(aTab===t?' pri':'')+'" data-t="'+t+'">'+(t<0?'Semua':TN[t])+'</button>'});
  h+='</div>';
- ed.forEach(function(x,i){if(aTab>=0&&x.s!==aTab)return;var t=(x.q||x.dx||x.pic||"(kosong)").replace(/\n/g," ").slice(0,60);
-  h+='<div class="ar"><span class="an">'+(i+1)+'</span><span class="at"><span class="tag">'+TN[x.s]+'</span> '+esc(t)+(x.img?' 🖼':'')+(x.aud?' 🔊':'')+'</span><button data-a="u" data-i="'+i+'">↑</button><button data-a="d" data-i="'+i+'">↓</button><button data-a="e" data-i="'+i+'">Edit</button><button data-a="x" data-i="'+i+'">Hapus</button></div>'});
+ [0,1,2,3].forEach(function(sg){if(aTab>=0&&aTab!==sg)return;var n=0;ed.forEach(function(x,i){if(x.s!==sg)return;n++;var t=(x.q||x.dx||x.pic||"(kosong)").replace(/\n/g," ").slice(0,60);
+  h+='<div class="ar"><span class="an">'+n+'</span><span class="at"><span class="tag">'+TN[x.s]+'</span> '+esc(t)+(x.img?' 🖼':'')+(x.aud?' 🔊':'')+'</span><button data-a="u" data-i="'+i+'">↑</button><button data-a="d" data-i="'+i+'">↓</button><button data-a="e" data-i="'+i+'">Edit</button><button data-a="x" data-i="'+i+'">Hapus</button></div>'})});
  app.innerHTML=h+'</div>';
  document.getElementById("nw").onclick=function(){admForm(-1)};
  document.getElementById("bk").onclick=pkList;document.getElementById("cl").onclick=function(){setupForm(true)};
@@ -218,14 +225,13 @@ function admList(){pv=false;closeM();arm();var cnt=[0,0,0,0];ed.forEach(function
  [].forEach.call(app.querySelectorAll("[data-t]"),function(b){b.onclick=function(){aTab=+b.dataset.t;admList()}});
  [].forEach.call(app.querySelectorAll("[data-a]"),function(b){b.onclick=function(){var i=+b.dataset.i,a=b.dataset.a,t,o;
   if(a==="e")admForm(i);
-  else if(a==="u"&&i>0){t=ed[i];ed[i]=ed[i-1];ed[i-1]=t;save()}
-  else if(a==="d"&&i<ed.length-1){t=ed[i];ed[i]=ed[i+1];ed[i+1]=t;save()}
-  else if(a==="x"){o=modal('<b>Hapus soal '+(i+1)+'?</b><div class="row"><button class="btn pri" id="y">Hapus</button><button class="btn" id="n">Batal</button></div>');o.querySelector("#n").onclick=closeM;o.querySelector("#y").onclick=function(){ed.splice(i,1);save()}}}})}
+  else if(a==="u"||a==="d"){var j=i,sg=ed[i].s;do{j+=a==="u"?-1:1}while(j>=0&&j<ed.length&&ed[j].s!==sg);if(j>=0&&j<ed.length){t=ed[i];ed[i]=ed[j];ed[j]=t;save()}}
+  else if(a==="x"){o=modal('<b>Hapus soal ini?</b><div class="row"><button class="btn pri" id="y">Hapus</button><button class="btn" id="n">Batal</button></div>');o.querySelector("#n").onclick=closeM;o.querySelector("#y").onclick=function(){ed.splice(i,1);save()}}}})}
 function grab(x){var g=function(i){return document.getElementById(i)};x.s=+g("fs").value;x.q=g("fq").value;x.pic=g("fp").value.trim();x.dt=g("fdt").value;x.dx=g("fdx").value;x.audio=g("fau").value;x.e=g("fe").value;x.o.forEach(function(o,k){o.t=g("ot"+k).value});var r=document.querySelector('input[name="fa"]:checked');x.a=r?+r.value:0}
 function admForm(i,x){arm();x=x||(i<0?{s:aTab<0?0:aTab,q:"",pic:"",img:"",dt:"",dx:"",audio:"",aud:"",o:[],a:0,e:"",og:false}:JSON.parse(JSON.stringify(ed[i])));
  while(x.o.length<4)x.o.push({t:"",img:""});
  var IMG="image/png,image/jpeg,image/gif,image/webp,image/svg+xml",g=function(id){return document.getElementById(id)};
- var h='<div class="adm"><h1>'+(i<0?'Soal baru':'Edit soal '+(i+1))+'</h1><div class="ff"><label>Segmen</label><select id="fs">'+SEC.map(function(s,k){return '<option value="'+k+'"'+(x.s===k?' selected':'')+'>'+s+'</option>'}).join("")+'</select></div>'+
+ var h='<div class="adm"><h1>'+(i<0?'Soal baru':'Edit soal')+'</h1><div class="ff"><label>Segmen</label><select id="fs">'+SEC.map(function(s,k){return '<option value="'+k+'"'+(x.s===k?' selected':'')+'>'+s+'</option>'}).join("")+'</select></div>'+
  '<div class="ff"><label>Pertanyaan</label><textarea id="fq" rows="3"></textarea></div><div class="ff" id="fpg"><label>Emoji lama (opsional, sebaiknya diganti gambar unggahan)</label><input type="text" id="fp"></div>'+
  '<div class="ff"><label id="fil">Gambar soal</label>'+(bl(x.img)?'<img class="qimg" src="'+bl(x.img)+'" alt="">':'')+'<div class="row"><button class="btn" id="ui">Unggah gambar</button>'+(x.img?'<button class="btn" id="di">Hapus gambar</button>':'')+'</div></div>'+
  '<div class="ff" data-sg="3"><label>Judul poster / pamflet (opsional)</label><input type="text" id="fdt"><label>Isi teks (poster, pamflet, cerita)</label><textarea id="fdx" rows="4"></textarea></div>'+
@@ -300,24 +306,35 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp
 function idx(s){var r=[];Q.forEach(function(q,i){if(q.s===s)r.push(i)});return r}
 function p2(n){return (n<10?"0":"")+n}
 function fmt(t){t=Math.max(t,0);return p2(Math.floor(t/3600))+":"+p2(Math.floor(t%3600/60))+":"+p2(t%60)}
+function zoomImg(src){closeM();var z=1,o=document.createElement("div");o.className="ov zv";o.innerHTML='<div class="zb"><button class="btn" data-z="-">－</button><span class="zl">100%</span><button class="btn" data-z="+">＋</button><button class="btn" data-z="0">Reset</button><button class="btn pri" data-z="x">Tutup</button></div><div class="zs"><img alt=""></div>';document.body.appendChild(o);
+ var im=o.querySelector("img"),zl=o.querySelector(".zl"),zs=o.querySelector(".zs");im.src=src;
+ function set(v){z=Math.max(1,Math.min(6,v));im.style.width=z===1?"":z*100+"%";im.style.maxWidth=z===1?"100%":"none";im.style.maxHeight=z===1?"100%":"none";zl.textContent=Math.round(z*100)+"%"}
+ set(1);
+ [].forEach.call(o.querySelectorAll("[data-z]"),function(b){b.onclick=function(){var k=b.dataset.z;if(k==="x")o.remove();else if(k==="0"){set(1);zs.scrollTo(0,0)}else set(z*(k==="+"?1.5:1/1.5))}});
+ zs.ondblclick=function(){set(z>1?1:2.5)};
+ zs.onwheel=function(e){if(e.ctrlKey){e.preventDefault();set(z*(e.deltaY<0?1.15:1/1.15))}};
+ var dg=0,dx=0,dy=0;zs.onmousedown=function(e){dg=1;dx=e.clientX+zs.scrollLeft;dy=e.clientY+zs.scrollTop;e.preventDefault()};zs.onmousemove=function(e){if(dg){zs.scrollLeft=dx-e.clientX;zs.scrollTop=dy-e.clientY}};zs.onmouseup=zs.onmouseleave=function(){dg=0};
+ var d0=0,z0=1,td=function(e){return Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)};
+ zs.addEventListener("touchstart",function(e){if(e.touches.length===2){d0=td(e);z0=z}},{passive:true});zs.addEventListener("touchmove",function(e){if(e.touches.length===2&&d0)set(z0*td(e)/d0)},{passive:true});zs.addEventListener("touchend",function(){d0=0},{passive:true})}
+document.addEventListener("click",function(e){var t=e.target,s=null;if(!t||!t.classList)return;if(t.classList.contains("zm")){var m=t.parentNode.querySelector("img");s=m&&m.src}else if(t.classList.contains("qimg"))s=t.src;if(s){e.preventDefault();e.stopPropagation();zoomImg(s)}},true);
 function shuf(){Q.forEach(function(q){if(!q._o){q._o=q.o.slice();q._a=q.a}var p=q._o.map(function(_,i){return i}),k,j,t;for(k=p.length-1;k>0;k--){j=Math.floor(Math.random()*(k+1));t=p[k];p[k]=p[j];p[j]=t}q.o=p.map(function(i){return q._o[i]});q.a=p.indexOf(q._a)})}
-function body(q){var h="",u=bl(q.img);if(q.pic)h+='<div class="pic">'+esc(q.pic)+'</div>';if(u)h+='<img class="qimg" src="'+u+'" alt="">';if(q.dt||q.dx)h+='<div class="doc">'+(q.dt?'<b>'+esc(q.dt)+'</b>':'')+esc(q.dx)+'</div>';return h+'<div class="q">'+esc(q.q)+'</div>'}
+function body(q){var h="",u=bl(q.img);if(q.pic)h+='<div class="pic">'+esc(q.pic)+'</div>';if(u)h+='<div class="qw"><img class="qimg" src="'+u+'" alt=""><span class="zm" title="Perbesar gambar">🔍</span></div>';if(q.dt||q.dx)h+='<div class="doc">'+(q.dt?'<b>'+esc(q.dt)+'</b>':'')+esc(q.dx)+'</div>';return h+'<div class="q">'+esc(q.q)+'</div>'}
 function closeM(){[].forEach.call(document.querySelectorAll(".ov"),function(o){o.remove()})}
 function modal(h){closeM();var o=document.createElement("div");o.className="ov";o.innerHTML='<div class="md">'+h+'</div>';document.body.appendChild(o);return o}
 function home(){pv=false;busy=false;unlocked=false;clearTimeout(lt);clearInterval(tm);closeM();
  app.innerHTML='<div class="intro"><h1>Japan Foundation Test for Basic Japanese</h1><p class="mut">Simulasi latihan JFT-Basic (A2) berbasis CBT, bukan ujian resmi.</p><h2>Data peserta</h2><div class="fm"><label>Nama<input id="nm" placeholder="Nama lengkap"></label><label>Jenis kelamin<select id="sx"><option>Male</option><option>Female</option></select></label><label>Foto (opsional, tampil 9:16, hanya di browser Anda)<input id="ph" type="file" accept="image/*"></label></div><h2>Pilih paket soal</h2><div class="pkg" id="pk"></div>'+
- '<h2>Petunjuk</h2><ul><li>4 section: '+SEC.join(", ")+'. Waktu total '+TOTAL/60+' menit untuk semua section.</li><li>Dalam satu section Anda bebas pindah soal dan memberi bendera. Setelah <b>Finish Section</b>, Anda tidak bisa kembali.</li><li>Soal Listening dapat diputar maksimal 2 kali (suara browser, gunakan headphone).</li><li>Skor 10–250. Batas level: A1 145, A2.1 175, A2.2(A2) 200.</li></ul><div class="warn">Total <span id="cnt">'+pItems(pid).length+'</span> soal latihan buatan sendiri, bukan soal resmi. Urutan pilihan diacak tiap ujian.</div><button class="btn pri" id="go">Start Test</button> <span id="ad"></span><p class="mut" style="margin-top:28px;font-size:.8rem">© '+OWN.split("|")[2]+' '+OWN.split("|")[0]+' · Simulasi JFT-Basic A2. Semua hak dilindungi.</p></div>';
+ '<h2>Petunjuk</h2><ul><li>4 section: '+SEC.join(", ")+'. Waktu total '+TOTAL/60+' menit untuk semua section.</li><li>Dalam satu section Anda bebas pindah soal dan memberi bendera. Setelah <b>Finish Section</b>, Anda tidak bisa kembali.</li><li>Soal Listening dapat diputar maksimal 2 kali (suara browser, gunakan headphone).</li><li>Skor 10–250. Batas level: A1 145, A2.1 175, A2.2(A2) 200.</li></ul><div class="warn">Total <span id="cnt">'+pItems(pid).length+'</span> soal latihan buatan sendiri, bukan soal resmi. Urutan pilihan diacak tiap ujian.</div><button class="btn pri" id="go">Start Test</button> <span id="ad"></span><p class="wm">© '+OWN.split("|")[2]+' '+OWN.split("|")[0]+' · Simulasi JFT-Basic A2. Semua hak dilindungi.</p></div>';
  document.getElementById("nm").value=cand.name;document.getElementById("sx").value=cand.sx;
  document.getElementById("ph").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){cand.photo=r.result};r.readAsDataURL(f)};
  document.getElementById("go").onclick=start;renderPk();showAdm()}
 function start(){cand.name=document.getElementById("nm").value.trim()||"PESERTA LATIHAN";cand.sx=document.getElementById("sx").value;cand.reg=String(Math.floor(1e7+Math.random()*9e7));
- var it=pItems(pid);if(!it.length){toast("Pilih paket yang berisi soal");return}Q=norm(it);shuf();ans=Q.map(function(){return -1});flag=Q.map(function(){return false});plays=Q.map(function(){return 0});busy=true;sec=0;while(sec<3&&!idx(sec).length)sec++;cur=0;lg=0;left=TOTAL;clearInterval(tm);
+ var it=pItems(pid);if(!it.length){toast("Pilih paket yang berisi soal");return}Q=norm(it).map(function(q,i){return [q,i]}).sort(function(a,b){return a[0].s-b[0].s||a[1]-b[1]}).map(function(p){return p[0]});shuf();ans=Q.map(function(){return -1});flag=Q.map(function(){return false});plays=Q.map(function(){return 0});busy=true;sec=0;while(sec<3&&!idx(sec).length)sec++;cur=0;lg=0;left=TOTAL;clearInterval(tm);
  tm=setInterval(function(){left--;var t=document.getElementById("t");if(t)t.textContent=fmt(left);if(left<=0)finish()},1000);exam()}
 function nextSec(){var n=sec+1;while(n<4&&!idx(n).length)n++;if(n>3){finish();return}sec=n;cur=0;lg=0;if(au)au.pause();if(window.speechSynthesis)speechSynthesis.cancel();exam();window.scrollTo(0,0)}
 function exam(){closeM();var L=idx(sec),qi=L[cur],q=Q[qi],last=!(idx(sec+1).length||idx(sec+2).length||idx(sec+3).length),I=(q.s===0&&(q.pic||q.img))?PICI:INS[q.s];
  var h='<div class="top"><div><b>Question:</b> '+(cur+1)+'<br><b>Section:</b> '+SEC[sec]+'</div><div class="clk"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="none" stroke="#fff" stroke-width="3"/><path d="M15 7v8l5 3" stroke="#fff" stroke-width="3" fill="none"/></svg><div>Time Remaining<br><span id="t">'+fmt(left)+'</span></div></div><button class="fin" id="sg">Finish Section</button></div>'+
  '<div class="gb"><span><b>Test:</b> Japan Foundation Test for Basic Japanese</span><span><b>Candidate:</b> '+esc(cand.name)+'</span></div><div class="mid"><div class="side">';
- ["intro","Scri…","Co…","List…","Rea…"].forEach(function(t,i){var f=i===0?100:sec>i-1?100:sec===i-1?Math.round((cur+1)/L.length*100):0;h+='<div class="sl">'+t+'<div class="bar"><i style="height:'+f+'%"></i></div></div>'});
+ ["intro","Scri…","Co…","List…","Rea…"].forEach(function(t,i){var f=100;if(i>0){var SL=idx(i-1),dn=SL.filter(function(g){return ans[g]>=0}).length;f=SL.length?Math.round(dn/SL.length*100):0}h+='<div class="sl">'+t+'<div class="bar"><i style="height:'+f+'%"></i></div></div>'});
  h+='</div><div class="pills">';
  L.forEach(function(g,i){h+='<button data-n="'+i+'" class="'+(i===cur?'cur ':'')+(flag[g]?'fl':ans[g]>=0?'dn':'')+'">'+(i+1)+'</button>'});
  h+='</div><div class="main"><div class="ins">'+I[0]+'</div><div class="lang"><button data-l="1">🖼 Your Language 1 ↗</button><button data-l="2">🖼 Your Language 2 ↗</button></div>'+(lg?'<div class="tr">'+I[lg]+'</div>':'');
@@ -354,7 +371,7 @@ function finish(){clearInterval(tm);closeM();if(au)au.pause();if(window.speechSy
  '<div><b>セクション毎の正答率:</b><br><span class="sm">Percentage of Correct Answers for Each Section</span></div>';
  SEC.forEach(function(s,i){var pc=sc[i][1]?Math.round(sc[i][0]/sc[i][1]*100):0;h+='<div class="sr"><div class="sn"><b>'+SJP[i]+'</b><br>'+s+'</div><div class="sb"><div class="pc" style="left:'+pc+'%">'+pc+'%</div><div class="dt" style="left:'+pc+'%"></div></div></div>'});
  h+='</div><p style="text-align:center;font-size:.85rem" class="mut">Benar '+tot+' dari '+Q.length+' soal</p></div><div class="row" style="justify-content:center"><button class="btn pri" id="rb">Lihat Pembahasan ↓</button><button class="btn" id="re">Ulangi Ujian</button></div></div><div class="rvw" id="rvw"><h2>Pembahasan seluruh soal</h2>';
- Q.forEach(function(q,i){var u=ans[i],c=u===q.a;h+='<div class="rv"><span class="tag">'+SEC[q.s]+'</span><div class="qn">Soal '+(i+1)+' · <span class="'+(c?'good':'wrong')+'">'+(c?'Benar ✔':u<0?'Tidak dijawab ✘':'Salah ✘')+'</span></div>'+body(q)+(q.audio?'<div class="mut">Naskah audio: '+esc(q.audio)+'</div>':'')+'<div>Jawaban Anda: <span class="'+(c?'good':'wrong')+'">'+(u<0?'(kosong)':oh(q.o[u]))+'</span></div>'+(c?'':'<div>Jawaban benar: <b class="good">'+oh(q.o[q.a])+'</b></div>')+'<div class="ex">'+esc(q.e)+'</div></div>'});
+ var rn=[0,0,0,0];Q.forEach(function(q,i){var u=ans[i],c=u===q.a;rn[q.s]++;h+='<div class="rv"><span class="tag">'+SEC[q.s]+'</span><div class="qn">Soal '+rn[q.s]+' · <span class="'+(c?'good':'wrong')+'">'+(c?'Benar ✔':u<0?'Tidak dijawab ✘':'Salah ✘')+'</span></div>'+body(q)+(q.audio?'<div class="mut">Naskah audio: '+esc(q.audio)+'</div>':'')+'<div>Jawaban Anda: <span class="'+(c?'good':'wrong')+'">'+(u<0?'(kosong)':oh(q.o[u]))+'</span></div>'+(c?'':'<div>Jawaban benar: <b class="good">'+oh(q.o[q.a])+'</b></div>')+'<div class="ex">'+esc(q.e)+'</div></div>'});
  app.innerHTML=h+'</div>';window.scrollTo(0,0);
  document.getElementById("re").onclick=home;document.getElementById("rb").onclick=function(){document.getElementById("rvw").scrollIntoView({behavior:"smooth"})}}
 home();

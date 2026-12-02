@@ -237,7 +237,7 @@ a.btn{display:inline-block;text-decoration:none}
 /* ===== Tombol kembali, format teks, kunci Listening ===== */
 .back{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:9px 18px 9px 12px;border-radius:999px;border:1.5px solid var(--gr);background:var(--soft);color:var(--ink);font-weight:700;font-size:.95rem;transition:transform .12s,background .12s,color .12s}
 .back:hover{background:var(--gr);color:#fff;transform:translateX(-2px)}.back svg{width:18px;height:18px}
-.adm>.back{position:sticky;top:8px;z-index:4;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.adm>.back{position:static;box-shadow:none}
 .rtb{position:sticky;top:58px;z-index:3;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:8px 12px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .rtt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.85rem;font-weight:600}
 .rtt button{width:34px;height:34px;border-radius:9px;border:1px solid var(--bd);background:var(--soft);color:var(--ink);font-size:1rem;display:grid;place-items:center}
@@ -266,6 +266,22 @@ a.btn{display:inline-block;text-decoration:none}
 .adm-ex{max-width:700px;margin-top:6px}
 .md input[type=text]{font:inherit;width:100%;padding:8px;border:1px solid var(--mut);border-radius:4px;background:var(--bg);color:var(--ink)}
 .md textarea{width:100%}
+
+/* ===== Perbaikan HP: kolom isi data, tombol kembali, hasil ===== */
+.fm{grid-template-columns:minmax(0,1fr)}
+.fm label{min-width:0}
+.fm input,.fm select{width:100%;min-width:0;max-width:100%}
+.fm input[type=file]{overflow:hidden;font-size:.9rem}
+.hm .fm{width:100%}
+.sg>div{min-width:0}.sg .sm{overflow-wrap:anywhere}
+.sg b.n{font-size:1.35rem}.sg b.n.lv{font-size:1.1rem;overflow-wrap:anywhere}
+@media(max-width:640px){.sg{flex-direction:column}.sg b.n{font-size:1.2rem}.sg b.n.lv{font-size:1.05rem}}
+/* ===== Pemilih bahasa tampilan ===== */
+.ulh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.ulg{display:flex;gap:6px;flex-wrap:wrap}
+.ulg button{border:1px solid var(--bd);background:var(--glass);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.88rem}
+.ulg button.on{background:linear-gradient(135deg,var(--gr),var(--gr2));border-color:var(--gr);color:#fff;font-weight:700}
+
 </style>
 </head>
 <body>
@@ -342,13 +358,147 @@ var DQ=[
 {s:3,doc:"わたしの しゅみは りょうりです。休みの日に 日本の りょうりを つくります。先週は てんぷらを つくりました。むずかしかったですが、おいしかったです。",q:"先週 何を つくりましたか。",o:["てんぷら","カレー","すし","みそしる"],a:0,e:"先週は てんぷらを つくりました = minggu lalu membuat tempura."},
 {s:3,doc:"<b>電車 じこくひょう</b>8:00 新宿ゆき\n8:15 東京ゆき\n8:30 新宿ゆき",q:"東京ゆきの 電車は 何時ですか。",o:["8:15","8:00","8:30","9:00"],a:0,e:"東京ゆき (tujuan Tokyo) hanya jam 8:15."}
 ];
+// ===== BAHASA TAMPILAN (Indonesia / 日本語 / English), tidak disimpan: selalu mulai dari Indonesia =====
+var UI=0,LN=["Indonesia","日本語","English"],LC=["id","ja","en"],scr="home",rvSeg=0;
+var SN=[["Aksara dan Kosakata","Percakapan dan Ungkapan","Pemahaman Mendengarkan","Pemahaman Membaca"],["文字と語彙","会話と表現","聴解","読解"],SEC];
+var XSL=[["intro","Aks…","Per…","Den…","Mem…"],["導入","文字","会話","聴解","読解"],["intro","Scri…","Co…","List…","Rea…"]];
+var PO=[["Terima kasih","Selamat pagi","Maaf","Sampai jumpa"],["おれいを いう","あさの あいさつ","あやまる","わかれの あいさつ"],["Thank you","Good morning","Sorry","Goodbye"]];
+var TNL=[["Moji Goi","Kaiwa","Chokai","Dokkai"],["文字語彙","会話","聴解","読解"],["Script","Conversation","Listening","Reading"]];
+var CLK="<svg width=\"30\" height=\"30\" viewBox=\"0 0 30 30\"><circle cx=\"15\" cy=\"15\" r=\"13\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\"/><path d=\"M15 7v8l5 3\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\"/></svg>";
+var rvTs=0,rvW=false;
+// Urutan tiap entri: [Indonesia, 日本語, English]
+var D={
+"tn":["Japan Foundation Test for Basic Japanese","国際交流基金日本語基礎テスト（JFT-Basic）","Japan Foundation Test for Basic Japanese"],
+"lang":["Bahasa tampilan","表示言語","Display language"],
+"sexM":["Laki-laki","男性","Male"],
+"sexF":["Perempuan","女性","Female"],
+"h_sub":["Simulasi latihan JFT-Basic (A2) berbasis CBT, bukan ujian resmi.","JFT-Basic（A2）のCBT形式の練習シミュレーションです。公式の試験ではありません。","A CBT-style practice simulation for JFT-Basic (A2). Not an official exam."],
+"h_data":["Data peserta","受験者情報","Candidate details"],
+"h_name":["Nama","名前","Name"],
+"h_namePh":["Nama lengkap","氏名","Full name"],
+"h_sex":["Jenis kelamin","性別","Sex"],
+"h_photo":["Foto (opsional, tampil 9:16, hanya di browser Anda)","写真（任意・9:16で表示・このブラウザ内のみ）","Photo (optional, shown at 9:16, stays in your browser only)"],
+"h_pack":["Pilih paket soal","問題パックを選ぶ","Choose a question pack"],
+"h_guide":["Petunjuk","説明","Instructions"],
+"g1":["4 section: {0}. Waktu total {1} menit untuk semua section.","4つのセクション：{0}。全セクションあわせて{1}分です。","4 sections: {0}. Total time is {1} minutes for all sections."],
+"g2":["Dalam satu section Anda bebas pindah soal dan memberi bendera. Setelah <b>{0}</b>, Anda tidak bisa kembali.","同じセクション内では自由に問題を移動したり旗を付けたりできます。<b>{0}</b>を押すと、戻れません。","Within a section you can move freely between questions and flag them. After <b>{0}</b>, you cannot go back."],
+"g3":["Soal Listening dapat diputar maksimal 2 kali (suara browser, gunakan headphone). Di section Listening Anda <b>tidak dapat kembali</b> dan <b>tidak dapat memilih nomor soal</b>: kerjakan soal yang tampil, lalu klik <b>{0}</b>.","聴解の問題は最大2回まで再生できます（ブラウザの音声。ヘッドホンを使ってください）。聴解セクションでは<b>戻ることも</b>、<b>問題番号を選ぶこともできません</b>。表示された問題に答えてから<b>{0}</b>を押してください。","Listening audio can be played up to 2 times (browser voice; use headphones). In the Listening section you <b>cannot go back</b> and <b>cannot choose question numbers</b>: answer the question shown, then press <b>{0}</b>."],
+"g4":["Skor 10–250. Batas level: A1 145, A2.1 175, A2.2(A2) 200.","得点は10〜250点。レベルの基準：A1 145、A2.1 175、A2.2(A2) 200。","Scores range 10–250. Level thresholds: A1 145, A2.1 175, A2.2(A2) 200."],
+"h_warn":["Total <span id='cnt'>{0}</span> soal latihan buatan sendiri, bukan soal resmi. Urutan pilihan diacak tiap ujian.","合計<span id='cnt'>{0}</span>問の自作練習問題です（公式問題ではありません）。選択肢の順番は試験ごとにシャッフルされます。","Total <span id='cnt'>{0}</span> self-made practice questions, not official ones. The order of choices is shuffled every test."],
+"h_go":["Start Test","テスト開始","Start Test"],
+"wm":["Simulasi JFT-Basic A2. Semua hak dilindungi.","JFT-Basic A2 シミュレーション。無断転載を禁じます。","JFT-Basic A2 simulation. All rights reserved."],
+"pk_def":["Paket Bawaan","標準パック","Default pack"],
+"pk_cnt":["{0} soal","{0}問","{0} questions"],
+"pk_none":["Belum ada paket berisi soal.","問題入りのパックはまだありません。","No pack with questions yet."],
+"t_pick":["Pilih paket yang berisi soal","問題が入っているパックを選んでください","Choose a pack that contains questions"],
+"t_intro":["Waktu pengenalan habis. Ujian dimulai.","導入時間が終わりました。試験を始めます。","Introduction time is over. The exam starts."],
+"x_q":["Soal:","問題：","Question:"],
+"x_sec":["Section:","セクション：","Section:"],
+"x_time":["Sisa Waktu","残り時間","Time Remaining"],
+"x_fin":["Finish Section","セクション終了","Finish Section"],
+"x_test":["Tes:","テスト：","Test:"],
+"x_cand":["Peserta:","受験者：","Candidate:"],
+"x_play":["▶ Putar audio (sisa {0})","▶ 音声を再生（残り{0}回）","▶ Play audio ({0} left)"],
+"x_back":["‹ Kembali","‹ 戻る","‹ Back"],
+"x_next":["Lanjut ›","次へ ›","Next ›"],
+"x_flag":["Bendera","旗","Flag"],
+"x_list":["Daftar soal","問題一覧","Question list"],
+"x_theme":["Tema","テーマ","Theme"],
+"x_langBtn":["Bahasa tampilan","表示言語","Display language"],
+"x_listTitle":["Daftar soal: {0}","問題一覧：{0}","Question list: {0}"],
+"x_legend":["Abu-abu = terjawab · oranye = bendera · putih = belum dijawab","グレー＝回答済み · オレンジ＝旗 · 白＝未回答","Grey = answered · orange = flagged · white = unanswered"],
+"x_close":["Tutup","閉じる","Close"],
+"x_yes":["Ya","はい","Yes"],
+"x_cancel":["Batal","キャンセル","Cancel"],
+"x_fq":["Finish Section?","セクションを終了しますか？","Finish Section?"],
+"x_un":["{0} soal belum dijawab. ","未回答の問題が{0}問あります。","{0} question(s) unanswered. "],
+"x_allDone":["Semua soal sudah dijawab. ","すべての問題に回答しました。","All questions are answered. "],
+"x_lastEnd":["Ujian akan diakhiri dan skor ditampilkan.","試験が終了し、得点が表示されます。","The test will end and your score will be shown."],
+"x_noReturn":["Anda <b>tidak dapat kembali</b> ke section ini.","このセクションには<b>戻れません</b>。","You <b>cannot return</b> to this section."],
+"x_sure":["Yakin? Anda tidak dapat kembali ke section ini.","よろしいですか？このセクションには戻れません。","Are you sure? You cannot return to this section."],
+"x_reset":["Reset","リセット","Reset"],
+"x_start":["Mulai Ujian","試験開始","Start Exam"],
+"x_autostart":["Ujian dimulai otomatis saat waktu habis","時間が終わると試験が自動的に始まります","The exam starts automatically when time runs out"],
+"zm":["Perbesar gambar","画像を拡大","Enlarge image"],
+"i_sec":["Pengenalan","導入","Introduction"],
+"i_title":["Pengenalan (Introduction)","導入（Introduction）","Introduction"],
+"i_p":["Waktu pengenalan <b>{0} menit</b>. Waktu ujian ({1} menit) baru berjalan setelah pengenalan selesai. Jika waktu pengenalan habis, ujian dimulai otomatis.","導入の時間は<b>{0}分</b>です。試験時間（{1}分）は導入が終わってから始まります。導入時間が終わると、試験は自動的に始まります。","Introduction time is <b>{0} minutes</b>. The exam time ({1} minutes) only starts after the introduction ends. When introduction time runs out, the exam starts automatically."],
+"i_content":["<b>Isi ujian:</b> {0}. Total {1} soal.","<b>試験の内容：</b>{0}。合計{1}問。","<b>Contents:</b> {0}. Total {1} questions."],
+"i_h1":["1. Cara membaca layar","1. 画面の見方","1. How to read the screen"],
+"i_list1":["<li><b>Question / Section</b> (kiri atas): nomor soal dan nama section yang sedang dikerjakan.</li><li><b>Time Remaining</b> (kanan atas): sisa waktu seluruh ujian. Waktu terus berjalan walau Anda berpindah soal.</li><li><b>Bar di kiri</b>: bertambah setiap Anda menjawab soal pada section itu.</li><li><b>Tombol nomor</b>: loncat ke soal tertentu. Hijau = belum dijawab, abu-abu = sudah dijawab, oranye = diberi bendera.</li><li><b>Your Language 1 / 2</b>: menampilkan terjemahan petunjuk soal.</li><li><b>⚑ Bendera</b>: menandai soal yang ingin diperiksa lagi. <b>‹ Back / Next ›</b>: pindah soal.</li><li><b>▦</b>: daftar semua soal pada section. <b>⚙</b>: ganti tema terang atau gelap.</li><li><b>🔍</b> pada gambar: memperbesar gambar.</li>","<li><b>Question / Section</b>（左上）：いま解いている問題の番号とセクション名です。</li><li><b>Time Remaining</b>（右上）：試験全体の残り時間です。問題を移動しても時間は止まりません。</li><li><b>左のバー</b>：そのセクションで回答するたびに伸びます。</li><li><b>番号ボタン</b>：その問題に移動します。緑＝未回答、グレー＝回答済み、オレンジ＝旗つき。</li><li><b>Your Language 1 / 2</b>：問題の指示の翻訳を表示します。</li><li><b>⚑ 旗</b>：あとで見直したい問題に印をつけます。<b>‹ Back / Next ›</b>：問題を移動します。</li><li><b>▦</b>：セクションの問題一覧。<b>⚙</b>：明るい／暗いテーマの切り替え。</li><li>画像の<b>🔍</b>：画像を拡大します。</li>","<li><b>Question / Section</b> (top left): the current question number and section name.</li><li><b>Time Remaining</b> (top right): time left for the whole exam. It keeps running when you move between questions.</li><li><b>Bar on the left</b>: grows each time you answer a question in that section.</li><li><b>Number buttons</b>: jump to a question. Green = unanswered, grey = answered, orange = flagged.</li><li><b>Your Language 1 / 2</b>: show a translation of the instructions.</li><li><b>⚑ Flag</b>: mark a question to review later. <b>‹ Back / Next ›</b>: move between questions.</li><li><b>▦</b>: list of all questions in the section. <b>⚙</b>: switch light/dark theme.</li><li><b>🔍</b> on images: enlarge the image.</li>"],
+"i_h2":["2. Latihan menjawab (tidak dinilai)","2. 回答の練習（採点されません）","2. Practice answering (not scored)"],
+"i_pflag":["⚑ Coba beri bendera","⚑ 旗をつけてみる","⚑ Try flagging"],
+"i_ok":["Benar. Ini hanya contoh dan tidak dinilai.","正解です。これは例で、採点されません。","Correct. This is only an example and is not scored."],
+"i_ng":["Ini hanya contoh dan tidak dinilai. Jawaban yang benar: {0}.","これは例で、採点されません。正解：{0}","This is only an example and is not scored. Correct answer: {0}."],
+"i_h3":["3. Tes suara","3. 音声テスト","3. Sound test"],
+"i_snd":["Gunakan headphone dan atur volume. Pada soal Listening, audio hanya dapat diputar <b>2 kali</b>.","ヘッドホンを使って音量を調整してください。聴解問題では音声は<b>2回</b>しか再生できません。","Use headphones and adjust the volume. In Listening questions the audio can only be played <b>2 times</b>."],
+"i_play":["▶ Putar contoh suara","▶ サンプル音声を再生","▶ Play sample audio"],
+"i_pause":["⏸ Jeda","⏸ 一時停止","⏸ Pause"],
+"i_resume":["▶ Lanjutkan","▶ 再開","▶ Resume"],
+"i_nosp":["Browser ini tidak mendukung suara. Coba browser lain.","このブラウザは音声に対応していません。別のブラウザをお試しください。","This browser does not support speech. Try another browser."],
+"i_chk":["Jika tidak terdengar, periksa volume atau headphone.","聞こえない場合は、音量やヘッドホンを確認してください。","If you cannot hear anything, check the volume or headphones."],
+"i_h4":["4. Aturan penting","4. 大切なルール","4. Important rules"],
+"i_rules":["<li>Dalam satu section Anda bebas pindah soal (kecuali <b>Listening</b>: tidak bisa kembali maupun memilih nomor soal, kerjakan berurutan dengan <b>{1}</b>). Setelah <b>{0}</b>, Anda <b>tidak bisa kembali</b> ke section itu.</li><li>Soal yang tidak dijawab dihitung salah. Pada simulasi ini tidak ada pengurangan nilai untuk jawaban salah, jadi jawablah semua soal.</li><li>Jika waktu ujian habis, ujian berakhir otomatis dan skor langsung ditampilkan.</li>","<li>同じセクション内では自由に問題を移動できます（<b>聴解</b>は例外：戻ることも番号を選ぶこともできません。<b>{1}</b>で順番に進めてください）。<b>{0}</b>を押すと、そのセクションには<b>戻れません</b>。</li><li>回答しなかった問題は不正解として扱われます。このシミュレーションでは間違いによる減点はないので、すべての問題に回答してください。</li><li>試験時間が終わると自動的に終了し、すぐに得点が表示されます。</li>","<li>Within one section you can move freely between questions (except <b>Listening</b>: you cannot go back or choose question numbers; work through it in order with <b>{1}</b>). After <b>{0}</b>, you <b>cannot return</b> to that section.</li><li>Unanswered questions count as wrong. This simulation has no penalty for wrong answers, so answer every question.</li><li>When the exam time runs out, the test ends automatically and your score is shown right away.</li>"],
+"i_ready":["Tekan <b>{0}</b> atau <b>{1}</b> jika sudah siap. ","準備ができたら<b>{0}</b>または<b>{1}</b>を押してください。","Press <b>{0}</b> or <b>{1}</b> when you are ready. "],
+"i_auto":["Pengenalan berakhir otomatis saat waktunya habis.","導入は時間が終わると自動的に終了します。","The introduction ends automatically when its time runs out."],
+"ai_p":["Pengenalan akan diakhiri dan <b>waktu ujian {0} menit</b> mulai berjalan.","導入を終了し、<b>試験時間{0}分</b>がスタートします。","The introduction will end and the <b>{0}-minute exam time</b> will start."],
+"i_sup_t":["Dukung simulasi ini 💚","このシミュレーションを応援 💚","Support this simulation 💚"],
+"i_sup_p":["Simulasi ini dibuat gratis oleh <b>{0}</b>. Jika terbantu, dukung dengan membagikannya ke teman belajar{1}.","このシミュレーションは<b>{0}</b>が無料で作成しました。役に立ったら、勉強仲間にシェアして応援してください{1}。","This simulation was made for free by <b>{0}</b>. If it helped you, support it by sharing it with your study friends{1}."],
+"i_sup_s":[" atau lewat tombol berikut","（または下のボタンからでも）"," or via the button below"],
+"i_sup_b":["💚 Dukung pembuat","💚 作者を応援","💚 Support the creator"],
+"f_stamp":["SIMULASI LATIHAN, BUKAN HASIL RESMI","練習シミュレーション・公式結果ではありません","PRACTICE SIMULATION, NOT AN OFFICIAL RESULT"],
+"f_corr":["Benar {0} dari {1} soal","{1}問中{0}問正解","{0} of {1} questions correct"],
+"f_rb":["Lihat Pembahasan ↓","解説を見る ↓","View Review ↓"],
+"f_re":["Ulangi Ujian","もう一度受験する","Retake Test"],
+"f_rt":["Pembahasan soal","問題の解説","Question review"],
+"f_pickseg":["Pilih segmen untuk melihat pembahasannya.","解説を見るセクションを選んでください。","Choose a section to see its review."],
+"f_all":["Semua","すべて","All"],
+"f_qn":["Soal {0}","問題{0}","Question {0}"],
+"f_ok":["Benar ✔","正解 ✔","Correct ✔"],
+"f_no":["Tidak dijawab ✘","未回答 ✘","Unanswered ✘"],
+"f_bad":["Salah ✘","不正解 ✘","Wrong ✘"],
+"f_script":["Naskah audio: {0}","音声スクリプト：{0}","Audio script: {0}"],
+"f_you":["Jawaban Anda: ","あなたの答え：","Your answer: "],
+"f_blank":["(kosong)","（未回答）","(blank)"],
+"f_right":["Jawaban benar: ","正解：","Correct answer: "],
+"pk_load":["Memuat paket…","パックを読み込み中…","Loading packs…"],
+"t_load":["Memuat paket, coba lagi sebentar","パックを読み込み中です。少し待ってからもう一度お試しください","Loading packs, please try again in a moment"],
+"x_lkn":["🔒 Section Listening: kerjakan soal yang tampil lalu klik Next. Tidak bisa kembali atau memilih nomor soal. Audio hanya dapat diputar <b>2 kali</b>.","🔒 聴解セクション：表示された問題に答えてから「次へ」を押してください。戻ることも番号を選ぶこともできません。音声は<b>2回</b>しか再生できません。","🔒 Listening section: answer the question shown, then press Next. You cannot go back or choose question numbers. Audio can be played only <b>2 times</b>."],
+"x_lkToast":["Di Listening, kerjakan soal yang tampil lalu klik Next","聴解では、表示された問題に答えてから「次へ」を押してください","In Listening, answer the question shown, then press Next"],
+"x_lkSeq":["Kerjakan berurutan dengan Next","「次へ」で順番に進めてください","Work in order with Next"],
+"lk_t":["⚠ Perhatian: Section Listening","⚠ 注意：聴解セクション","⚠ Notice: Listening section"],
+"lk_1":["Pada section ini Anda <b>tidak dapat kembali</b> ke soal sebelumnya dan <b>tidak dapat memilih nomor soal</b>.","このセクションでは、前の問題に<b>戻ることも</b>、<b>問題番号を選ぶこともできません</b>。","In this section you <b>cannot go back</b> to a previous question and <b>cannot choose question numbers</b>."],
+"lk_2":["Audio pada setiap soal <b>hanya dapat diputar 2 kali</b>. Sisa kesempatan tampil di tombol <b>Play audio</b>, jadi dengarkan dengan teliti.","各問題の音声は<b>2回まで</b>しか再生できません。残り回数は<b>音声再生</b>ボタンに表示されます。よく聞いてください。","The audio of each question can be played <b>only 2 times</b>. The remaining plays are shown on the <b>Play audio</b> button, so listen carefully."],
+"lk_3":["Kerjakan soal yang tampil terlebih dahulu, kemudian klik <b>Next</b>. Jawaban tidak dapat diubah setelah Anda pindah soal.","まず表示された問題に答えてから<b>次へ</b>を押してください。次に進むと答えは変更できません。","Answer the question shown first, then press <b>Next</b>. You cannot change your answer after moving on."],
+"lk_ok":["Saya mengerti","わかりました","I understand"],
+"nu_t":["Soal ini belum dijawab","この問題は未回答です","This question is unanswered"],
+"nu_p":["Di section Listening Anda <b>tidak dapat kembali</b> ke soal ini. Tetap lanjut ke soal berikutnya?","聴解セクションではこの問題に<b>戻れません</b>。次の問題に進みますか？","In the Listening section you <b>cannot return</b> to this question. Continue to the next one anyway?"],
+"nu_y":["Ya, lanjut","はい、進む","Yes, continue"],
+"nu_n":["Kembali menjawab","回答に戻る","Back to answering"],
+"f_save":["🖼 Simpan Gambar","🖼 画像を保存","🖼 Save Image"],
+"f_home":["← Kembali ke Beranda","← ホームに戻る","← Back to Home"],
+"f_only":["Tampilkan hanya yang salah / belum dijawab","不正解・未回答のみ表示","Show only wrong / unanswered"],
+"s_t":["Simpan gambar hasil ujian","試験結果の画像を保存","Save the result image"],
+"s_dl":["⬇ Unduh PNG","⬇ PNGをダウンロード","⬇ Download PNG"],
+"s_note":["Di HP: jika tidak terunduh, tekan lama pada gambar lalu pilih simpan gambar.","スマホ：ダウンロードできない場合は、画像を長押しして保存を選んでください。","On a phone: if it does not download, long-press the image and choose save image."],
+"s_err":["Gagal membuat gambar","画像を作成できませんでした","Failed to create the image"]
+};
+function T(k){var v=D[k],s=v?v[scr==="exam"?0:UI]:k,i;for(i=1;i<arguments.length;i++)s=s.split("{"+(i-1)+"}").join(arguments[i]);return s}
+function sn(i){return SN[UI][i]}
+// instruksi soal dalam bahasa tampilan: l = 0 Indonesia, 1 日本語, 2 English
+function insT(q,l){var p=q.s===0&&(q.pic||q.img),A=p?PICI:INS[q.s];return [A[1],A[2],A[0]][l]}
+function others(){return [0,1,2].filter(function(x){return x!==UI}).slice(0,2)}
+function ulb(){return '<div class="ulg">'+LN.map(function(n,i){return '<button type="button" data-ul="'+i+'" class="'+(i===UI?'on':'')+'">'+n+'</button>'}).join("")+'</div>'}
+function bindUl(r){[].forEach.call(r.querySelectorAll("[data-ul]"),function(b){b.onclick=function(){setUI(+b.dataset.ul)}})}
+function setUI(i){var n=document.getElementById("nm");if(scr==="home"&&n){cand.name=n.value;cand.sx=document.getElementById("sx").value}UI=i;document.documentElement.lang=LC[i];closeM();if(scr==="home")renderHome();else if(scr==="intro")introView();else if(scr==="exam")exam();else if(scr==="fin")finish(true)}
+function langModal(){var o=modal('<b>🌐 '+T("lang")+'</b><div style="margin-top:12px">'+ulb()+'</div><div class="row"><button class="btn" id="c">'+T("x_close")+'</button></div>');o.querySelector("#c").onclick=closeM;bindUl(o)}
 // ===== LOGIKA =====
 var Q=norm(DQ),packs=[],pkReady=false,pid="",eid="",pv=false,db=null,assets=null,canAdm=false,busy=false,ed=[],aTab=-1,au=null,saving=false,TN=["Moji Goi","Kaiwa","Chokai","Dokkai"];
 function norm(a){return a.map(function(x){var o=(x.o||[]).map(function(t){return typeof t==="string"?{t:t,img:""}:{t:String(t.t||""),img:t.img||""}}),dt=String(x.dt||""),dx=String(x.dx||""),m;
  if(typeof x.doc==="string"){m=x.doc.match(/^<b>(.*?)<\/b>([\s\S]*)$/);if(m){dt=m[1];dx=m[2]}else dx=x.doc}
  return {s:x.s|0,q:String(x.q||""),pic:String(x.pic||""),img:x.img||"",dt:dt,dx:dx,audio:String(x.audio||""),aud:x.aud||"",o:o,a:x.a|0,e:String(x.e||""),og:!!x.og||o.some(function(p){return p.img})}})}
 function bl(id){return /^[0-9a-f]{32}$/.test(id||"")&&BL[id]?BL[id]:""}
-function oh(o){var u=bl(o.img);return (u?'<img class="oimg" src="'+u+'" alt=""><span class="zm" title="Perbesar gambar">🔍</span> ':'')+rt(o.t)}
+function oh(o){var u=bl(o.img);return (u?'<img class="oimg" src="'+u+'" alt=""><span class="zm" title="'+T("zm")+'">🔍</span> ':'')+rt(o.t)}
 function toast(m){var t=document.getElementById("ts");if(!t){t=document.createElement("div");t.id="ts";t.className="ts";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},3500)}
 function pick(acc,cb){var i=document.createElement("input");i.type="file";i.accept=acc;i.onchange=function(){if(i.files[0])cb(i.files[0])};i.click()}
 function up(f,type){if(!assets){toast("Unggah file tidak tersedia");return Promise.reject()}return assets.upload(f,type?{type:type}:undefined).then(function(r){return r.id}).catch(function(e){toast("Gagal unggah: "+(e&&e.code||"error"));throw e})}
@@ -358,10 +508,10 @@ function nid(){return "p"+Date.now().toString(36)+Math.floor(Math.random()*1e3).
 function pItems(id){var p=packs.filter(function(x){return x.id===id})[0];return p&&p.items.length?p.items:(packs.length?[]:DQ)}
 function curName(){var p=packs.filter(function(x){return x.id===eid})[0];return p?p.name:""}
 function rc(){var n=document.getElementById("cnt");if(n)n.textContent=pkReady?pItems(pid).length:"\u2026"}
-function renderPk(){if(pv){pkList();return}var s=document.getElementById("pk");if(!s)return;if(!pkReady){s.innerHTML='<div class="mut">Memuat paket\u2026</div>';rc();return}var l=packs.filter(function(p){return p.items.length});
- if(!l.length){pid="";s.innerHTML=packs.length?'<div class="mut">Belum ada paket berisi soal.</div>':'<button type="button" class="pkc on"><span class="pki">1</span><b>Paket Bawaan</b><span class="mut">'+DQ.length+' soal</span></button>';rc();return}
+function renderPk(){if(pv){pkList();return}var s=document.getElementById("pk");if(!s)return;if(!pkReady){s.innerHTML='<div class="mut">'+T("pk_load")+'</div>';rc();return}var l=packs.filter(function(p){return p.items.length});
+ if(!l.length){pid="";s.innerHTML=packs.length?'<div class="mut">'+T("pk_none")+'</div>':'<button type="button" class="pkc on"><span class="pki">1</span><b>'+T("pk_def")+'</b><span class="mut">'+T("pk_cnt",DQ.length)+'</span></button>';rc();return}
  if(!l.some(function(p){return p.id===pid}))pid=l[0].id;
- s.innerHTML=l.map(function(p,i){return '<button type="button" class="pkc'+(p.id===pid?' on':'')+'" data-p="'+esc(p.id)+'"><span class="pki">'+(i+1)+'</span><b>'+esc(p.name)+'</b><span class="mut">'+p.items.length+' soal</span></button>'}).join("");
+ s.innerHTML=l.map(function(p,i){return '<button type="button" class="pkc'+(p.id===pid?' on':'')+'" data-p="'+esc(p.id)+'"><span class="pki">'+(i+1)+'</span><b>'+esc(p.name)+'</b><span class="mut">'+T("pk_cnt",p.items.length)+'</span></button>'}).join("");
  [].forEach.call(s.querySelectorAll(".pkc"),function(b){b.onclick=function(){pid=b.dataset.p;[].forEach.call(s.querySelectorAll(".pkc"),function(x){x.classList.toggle("on",x===b)});rc()}});rc()}
 function save(){if(saving)return;ed=ed.map(function(x,i){return [x,i]}).sort(function(a,b){return a[0].s-b[0].s||a[1]-b[1]}).map(function(p){return p[0]});var snap=JSON.parse(JSON.stringify(ed));if(JSON.stringify(snap).length>230000){toast("Paket terlalu besar (maks ±230 KB teks). Pecah menjadi paket lain");return}saving=true;
  (db&&eid?db.collection("packs").doc(eid).update({items:snap,updated:Date.now()}):Promise.reject({code:"no_db"})).then(function(){toast("Tersimpan")}).catch(function(e){toast("Gagal menyimpan: "+(e&&e.code||"error"))}).then(function(){saving=false;admList()})}
@@ -481,7 +631,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp
 function idx(s){var r=[];Q.forEach(function(q,i){if(q.s===s)r.push(i)});return r}
 function p2(n){return (n<10?"0":"")+n}
 function fmt(t){t=Math.max(t,0);return p2(Math.floor(t/3600))+":"+p2(Math.floor(t%3600/60))+":"+p2(t%60)}
-function zoomImg(src){closeM();var z=1,o=document.createElement("div");o.className="ov zv";o.innerHTML='<div class="zb"><button class="btn" data-z="-">－</button><span class="zl">100%</span><button class="btn" data-z="+">＋</button><button class="btn" data-z="0">Reset</button><button class="btn pri" data-z="x">Tutup</button></div><div class="zs"><img alt=""></div>';document.body.appendChild(o);
+function zoomImg(src){closeM();var z=1,o=document.createElement("div");o.className="ov zv";o.innerHTML='<div class="zb"><button class="btn" data-z="-">－</button><span class="zl">100%</span><button class="btn" data-z="+">＋</button><button class="btn" data-z="0">'+T("x_reset")+'</button><button class="btn pri" data-z="x">'+T("x_close")+'</button></div><div class="zs"><img alt=""></div>';document.body.appendChild(o);
  var im=o.querySelector("img"),zl=o.querySelector(".zl"),zs=o.querySelector(".zs");im.src=src;
  function set(v){z=Math.max(1,Math.min(6,v));im.style.width=z===1?"":z*100+"%";im.style.maxWidth=z===1?"100%":"none";im.style.maxHeight=z===1?"100%":"none";zl.textContent=Math.round(z*100)+"%"}
  set(1);
@@ -507,18 +657,19 @@ function fmtWire(){var ids=["fq","fdt","fdx","fe","ot0","ot1","ot2","ot3"],fc=nu
  function upd(){if(!pw)return;pw.innerHTML=fc?(rt(fc.value)||'<span class="mut">(kosong)</span>'):'<span class="mut">Pratinjau tampil di sini</span>'}
  ids.forEach(function(id){var e=document.getElementById(id);if(!e)return;e.addEventListener("focus",function(){fc=e;upd()});e.addEventListener("input",upd);e.addEventListener("keydown",function(ev){if((ev.ctrlKey||ev.metaKey)&&(ev.key==="b"||ev.key==="u")){ev.preventDefault();wrapSel(e,ev.key==="b"?"**":"__");upd()}})});
  [].forEach.call(document.querySelectorAll(".rtb [data-f]"),function(b){b.onpointerdown=function(ev){ev.preventDefault()};b.onclick=function(){if(!fc){toast("Klik kolom teks dulu, lalu blok teksnya");return}wrapSel(fc,b.dataset.f==="b"?"**":"__");upd()}});upd()}
-function body(q){var h="",u=bl(q.img);if(q.pic)h+='<div class="pic">'+esc(q.pic)+'</div>';if(u)h+='<div class="qw"><img class="qimg" src="'+u+'" alt=""><span class="zm" title="Perbesar gambar">🔍</span></div>';if(q.dt||q.dx)h+='<div class="doc">'+(q.dt?'<b>'+rt(q.dt)+'</b>':'')+rt(q.dx)+'</div>';return h+'<div class="q">'+rt(q.q)+'</div>'}
+function body(q){var h="",u=bl(q.img);if(q.pic)h+='<div class="pic">'+esc(q.pic)+'</div>';if(u)h+='<div class="qw"><img class="qimg" src="'+u+'" alt=""><span class="zm" title="'+T("zm")+'">🔍</span></div>';if(q.dt||q.dx)h+='<div class="doc">'+(q.dt?'<b>'+rt(q.dt)+'</b>':'')+rt(q.dx)+'</div>';return h+'<div class="q">'+rt(q.q)+'</div>'}
 function closeM(){[].forEach.call(document.querySelectorAll(".ov"),function(o){o.remove()})}
 function modal(h){closeM();var o=document.createElement("div");o.className="ov";o.innerHTML='<div class="md">'+h+'</div>';document.body.appendChild(o);return o}
-function home(){pv=false;intro=false;busy=false;unlocked=false;clearTimeout(lt);clearInterval(tm);closeM();
- app.innerHTML='<div class="intro hm"><span class="chip">JFT-Basic A2 · CBT</span><h1>Japan Foundation Test for Basic Japanese</h1><p class="mut">Simulasi latihan JFT-Basic (A2) berbasis CBT, bukan ujian resmi.</p><h2>Data peserta</h2><div class="fm"><label>Nama<input id="nm" placeholder="Nama lengkap"></label><label>Jenis kelamin<select id="sx"><option>Male</option><option>Female</option></select></label><label>Foto (opsional, tampil 9:16, hanya di browser Anda)<input id="ph" type="file" accept="image/*"></label></div><h2>Pilih paket soal</h2><div class="pkg" id="pk"></div>'+
- '<h2>Petunjuk</h2><ul><li>4 section: '+SEC.join(", ")+'. Waktu total '+TOTAL/60+' menit untuk semua section.</li><li>Dalam satu section Anda bebas pindah soal dan memberi bendera. Setelah <b>Finish Section</b>, Anda tidak bisa kembali.</li><li>Soal Listening dapat diputar maksimal 2 kali (suara browser, gunakan headphone). Di section Listening Anda <b>tidak dapat kembali</b> dan <b>tidak dapat memilih nomor soal</b>: kerjakan soal yang tampil, lalu klik <b>Next</b>.</li><li>Skor 10–250. Batas level: A1 145, A2.1 175, A2.2(A2) 200.</li></ul><div class="warn">Total <span id="cnt">'+(pkReady?pItems(pid).length:"\u2026")+'</span> soal latihan buatan sendiri, bukan soal resmi. Urutan pilihan diacak tiap ujian.</div><div class="cta"><button class="go" id="go">Start Test<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span id="ad"></span></div><p class="wm">© '+OWN.split("|")[2]+' '+OWN.split("|")[0]+' · Simulasi JFT-Basic A2. Semua hak dilindungi.</p></div>';
+function home(){pv=false;intro=false;busy=false;unlocked=false;clearTimeout(lt);clearInterval(tm);closeM();renderHome()}
+function renderHome(){scr="home";closeM();document.documentElement.lang=LC[UI];
+ app.innerHTML='<div class="intro hm"><div class="ulh"><span class="mut">🌐 '+T("lang")+'</span>'+ulb()+'</div><span class="chip">JFT-Basic A2 · CBT</span><h1>'+T("tn")+'</h1><p class="mut">'+T("h_sub")+'</p><h2>'+T("h_data")+'</h2><div class="fm"><label>'+T("h_name")+'<input id="nm" placeholder="'+T("h_namePh")+'"></label><label>'+T("h_sex")+'<select id="sx"><option value="Male">'+T("sexM")+'</option><option value="Female">'+T("sexF")+'</option></select></label><label>'+T("h_photo")+'<input id="ph" type="file" accept="image/*"></label></div><h2>'+T("h_pack")+'</h2><div class="pkg" id="pk"></div>'+
+ '<h2>'+T("h_guide")+'</h2><ul><li>'+T("g1",SN[UI].join(", "),TOTAL/60)+'</li><li>'+T("g2","Finish Section")+'</li><li>'+T("g3","Next")+'</li><li>'+T("g4")+'</li></ul><div class="warn">'+T("h_warn",pkReady?pItems(pid).length:"\u2026")+'</div><div class="cta"><button class="go" id="go">'+T("h_go")+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span id="ad"></span></div><p class="wm">© '+OWN.split("|")[2]+' '+OWN.split("|")[0]+' · '+T("wm")+'</p></div>';
  document.getElementById("nm").value=cand.name;document.getElementById("sx").value=cand.sx;
  document.getElementById("ph").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){cand.photo=r.result};r.readAsDataURL(f)};
- document.getElementById("go").onclick=start;renderPk();showAdm()}
-function start(){if(!pkReady){toast("Memuat paket, coba lagi sebentar");return}lkSeen=false;cand.name=document.getElementById("nm").value.trim()||"PESERTA LATIHAN";cand.sx=document.getElementById("sx").value;cand.reg=String(Math.floor(1e7+Math.random()*9e7));
- var it=pItems(pid);if(!it.length){toast("Pilih paket yang berisi soal");return}Q=norm(it).map(function(q,i){q._i=i;return [q,i]}).sort(function(a,b){return a[0].s-b[0].s||a[1]-b[1]}).map(function(p){return p[0]});if(!aOn())shuf();ans=Q.map(function(){return -1});flag=Q.map(function(){return false});plays=Q.map(function(){return 0});busy=true;sec=0;while(sec<3&&!idx(sec).length)sec++;cur=0;lg=0;left=TOTAL;intro=true;il=INTRO_SEC;clearInterval(tm);
- tm=setInterval(function(){var t=document.getElementById("t");if(intro){il--;if(t)t.textContent=fmt(il);var b=document.getElementById("ib");if(b)b.style.height=Math.round((INTRO_SEC-il)/INTRO_SEC*100)+"%";if(il<=0){toast("Waktu pengenalan habis. Ujian dimulai.");endIntro()}}else{left--;if(t)t.textContent=fmt(left);if(left<=0)finish()}},1000);introView()}
+ document.getElementById("go").onclick=start;bindUl(app);renderPk();showAdm()}
+function start(){if(!pkReady){toast(T("t_load"));return}lkSeen=false;cand.name=document.getElementById("nm").value.trim()||"PESERTA LATIHAN";cand.sx=document.getElementById("sx").value;cand.reg=String(Math.floor(1e7+Math.random()*9e7));
+ var it=pItems(pid);if(!it.length){toast(T("t_pick"));return}Q=norm(it).map(function(q,i){q._i=i;return [q,i]}).sort(function(a,b){return a[0].s-b[0].s||a[1]-b[1]}).map(function(p){return p[0]});if(!aOn())shuf();ans=Q.map(function(){return -1});flag=Q.map(function(){return false});plays=Q.map(function(){return 0});busy=true;sec=0;while(sec<3&&!idx(sec).length)sec++;cur=0;lg=0;left=TOTAL;intro=true;il=INTRO_SEC;clearInterval(tm);
+ tm=setInterval(function(){var t=document.getElementById("t");if(intro){il--;if(t)t.textContent=fmt(il);var b=document.getElementById("ib");if(b)b.style.height=Math.round((INTRO_SEC-il)/INTRO_SEC*100)+"%";if(il<=0){toast(T("t_intro"));endIntro()}}else{left--;if(t)t.textContent=fmt(left);if(left<=0)finish()}},1000);introView()}
 function theme(){th=th==="dark"?"light":"dark";document.documentElement.setAttribute("data-theme",th)}
 function cfgSet(p){return db.doc("cfg/main").set(Object.assign({},M.d["cfg/main"]||{},p))}
 function introCfg(){var cf=M.d["cfg/main"]||{},au=bl(cf.introAud),mu=bl(cf.menuAud),o=modal('<b>Pengaturan pengenalan dan lagu menu</b><div class="ff"><label>Contoh suara (untuk tes suara di layar pengenalan)</label>'+(au?'<audio controls src="'+au+'" style="width:100%"></audio>':'<span class="mut">Belum ada file. Memakai suara browser.</span>')+'<div class="row"><button class="btn" id="iu">Unggah audio</button>'+(au?'<button class="btn" id="id">Hapus audio</button>':'')+'</div></div>'+musBlock(mu,cf)+'<div class="ff"><label>Link dukungan (opsional, mis. Saweria atau Trakteer)</label><input type="text" id="su" placeholder="https://"></div><div class="row"><button class="btn pri" id="ok">Simpan</button><button class="btn" id="cx">Tutup</button></div>'),sv=o.querySelector("#su");
@@ -527,27 +678,27 @@ function introCfg(){var cf=M.d["cfg/main"]||{},au=bl(cf.introAud),mu=bl(cf.menuA
  if(o.querySelector("#id"))o.querySelector("#id").onclick=function(){cfgSet({introAud:"",supportUrl:sv.value.trim()}).then(function(){introCfg()}).catch(er)};
  o.querySelector("#ok").onclick=function(){var u=sv.value.trim();if(u&&!/^https?:\/\//i.test(u)){toast("Link harus diawali https://");return}cfgSet({supportUrl:u}).then(function(){toast("Tersimpan");closeM()}).catch(er)}}
 function endIntro(){if(!intro)return;intro=false;closeM();[].forEach.call(document.querySelectorAll("audio"),function(a){a.pause()});if(window.speechSynthesis)speechSynthesis.cancel();sec=0;while(sec<3&&!idx(sec).length)sec++;cur=0;lg=0;left=TOTAL;exam();window.scrollTo(0,0)}
-function askIntro(){var o=modal('<b>Finish Section?</b><p>Pengenalan akan diakhiri dan <b>waktu ujian '+TOTAL/60+' menit</b> mulai berjalan.</p><div class="row"><button class="btn pri" id="y">Yes</button><button class="btn" id="n">Cancel</button></div>');o.querySelector("#n").onclick=closeM;o.querySelector("#y").onclick=endIntro}
-function introView(){closeM();var cf=M.d["cfg/main"]||{},ia=bl(cf.introAud),su=/^https?:\/\//i.test(cf.supportUrl||"")?cf.supportUrl:"",cnt=SEC.map(function(s,i){return idx(i).length}),sv='<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="none" stroke="#fff" stroke-width="3"/><path d="M15 7v8l5 3" stroke="#fff" stroke-width="3" fill="none"/></svg>';
- var h='<div class="top"><div><b>Section:</b> Introduction</div><div class="clk">'+sv+'<div>Time Remaining<br><span id="t">'+fmt(il)+'</span></div></div>'+(INTRO_SKIP?'<button class="fin" id="sg">Finish Section</button>':'')+'</div>'+
- '<div class="gb"><span><b>Test:</b> Japan Foundation Test for Basic Japanese</span><span><b>Candidate:</b> '+esc(cand.name)+'</span></div><div class="mid"><div class="side">';
- ["intro","Scri…","Co…","List…","Rea…"].forEach(function(t,i){h+='<div class="sl">'+t+'<div class="bar"><i'+(i===0?' id="ib"':'')+' style="height:'+(i===0?Math.round((INTRO_SEC-il)/INTRO_SEC*100):0)+'%"></i></div></div>'});
- h+='</div><div class="main ip"><h2 style="margin:8px 0 4px">Introduction · Pengenalan</h2><p class="mut">Waktu pengenalan <b>'+Math.round(INTRO_SEC/60)+' menit</b>. Waktu ujian ('+TOTAL/60+' menit) baru berjalan setelah pengenalan selesai. Jika waktu pengenalan habis, ujian dimulai otomatis.</p>'+
- '<div class="warn"><b>Isi ujian:</b> '+SEC.map(function(s,i){return s+' ('+cnt[i]+' soal)'}).join(" · ")+'. Total '+Q.length+' soal.</div>'+
- '<h3>1. Cara membaca layar</h3><ul><li><b>Question / Section</b> (kiri atas): nomor soal dan nama section yang sedang dikerjakan.</li><li><b>Time Remaining</b> (kanan atas): sisa waktu seluruh ujian. Waktu terus berjalan walau Anda berpindah soal.</li><li><b>Bar di kiri</b>: bertambah setiap Anda menjawab soal pada section itu.</li><li><b>Tombol nomor</b>: loncat ke soal tertentu. Hijau = belum dijawab, abu-abu = sudah dijawab, oranye = diberi bendera.</li><li><b>Your Language 1 / 2</b>: menampilkan terjemahan petunjuk soal.</li><li><b>⚑ Bendera</b>: menandai soal yang ingin diperiksa lagi. <b>‹ Back / Next ›</b>: pindah soal.</li><li><b>▦</b>: daftar semua soal pada section. <b>⚙</b>: ganti tema terang atau gelap.</li><li><b>🔍</b> pada gambar: memperbesar gambar.</li></ul>'+
- '<h3>2. Latihan menjawab (tidak dinilai)</h3><div class="ins">Choose the best answer.</div><div class="q">「ありがとう」の いみは なんですか。</div>'+["Terima kasih","Selamat pagi","Maaf","Sampai jumpa"].map(function(t,i){return '<button class="opt" data-p="'+i+'">'+t+'</button>'}).join("")+'<button class="bt" id="pf">⚑ Coba beri bendera</button> <span class="mut" id="pr"></span>'+
- '<h3>3. Tes suara</h3><p>Gunakan headphone dan atur volume. Pada soal Listening, audio hanya dapat diputar <b>2 kali</b>.</p>'+(ia?'<audio controls src="'+ia+'" style="width:100%;max-width:420px"></audio>':'<button class="pl" id="ps">▶ Putar contoh suara</button>')+' <span class="mut" id="pt"></span>'+
- '<h3>4. Aturan penting</h3><ul><li>Dalam satu section Anda bebas pindah soal (kecuali <b>Listening</b>: tidak bisa kembali maupun memilih nomor soal, kerjakan berurutan dengan <b>Next</b>). Setelah <b>Finish Section</b>, Anda <b>tidak bisa kembali</b> ke section itu.</li><li>Soal yang tidak dijawab dihitung salah. Pada simulasi ini tidak ada pengurangan nilai untuk jawaban salah, jadi jawablah semua soal.</li><li>Jika waktu ujian habis, ujian berakhir otomatis dan skor langsung ditampilkan.</li></ul>'+
- '<p>'+(INTRO_SKIP?'Tekan <b>Finish Section</b> atau <b>Mulai Ujian</b> jika sudah siap. ':'')+'Pengenalan berakhir otomatis saat waktunya habis.</p><div class="warn" style="text-align:center"><b>Dukung simulasi ini 💚</b><br>Simulasi ini dibuat gratis oleh <b>'+OWN.split("|")[0]+'</b>. Jika terbantu, dukung dengan membagikannya ke teman belajar'+(su?' atau lewat tombol berikut':'')+'.'+(su?'<div class="row" style="justify-content:center"><a class="btn pri" href="'+esc(su)+'" target="_blank" rel="noopener">💚 Dukung pembuat</a></div>':'')+'</div><p class="wm">© '+OWN.split("|")[2]+' '+OWN.split("|")[0]+' · Simulasi JFT-Basic A2. Semua hak dilindungi.</p></div></div>'+
- '<div class="bot"><div><button class="ic" id="gr" title="Tema">⚙</button></div><div>'+(INTRO_SKIP?'<button class="bt" id="st">Mulai Ujian ›</button>':'<span style="color:#fff">Ujian dimulai otomatis saat waktu habis</span>')+'</div></div>';
+function askIntro(){var o=modal('<b>'+T("x_fq")+'</b><p>'+T("ai_p",TOTAL/60)+'</p><div class="row"><button class="btn pri" id="y">'+T("x_yes")+'</button><button class="btn" id="n">'+T("x_cancel")+'</button></div>');o.querySelector("#n").onclick=closeM;o.querySelector("#y").onclick=endIntro}
+function introView(){scr="intro";closeM();var cf=M.d["cfg/main"]||{},ia=bl(cf.introAud),su=/^https?:\/\//i.test(cf.supportUrl||"")?cf.supportUrl:"",cnt=SEC.map(function(s,i){return idx(i).length}),fb=T("x_fin"),nx=T("x_next").replace(/ ›$/,"");
+ var h='<div class="top"><div><b>'+T("x_sec")+'</b> '+T("i_sec")+'</div><div class="clk">'+CLK+'<div>'+T("x_time")+'<br><span id="t">'+fmt(il)+'</span></div></div>'+(INTRO_SKIP?'<button class="fin" id="sg">'+fb+'</button>':'')+'</div>'+
+ '<div class="gb"><span><b>'+T("x_test")+'</b> '+T("tn")+'</span><span><b>'+T("x_cand")+'</b> '+esc(cand.name)+'</span></div><div class="mid"><div class="side">';
+ XSL[UI].forEach(function(t,i){h+='<div class="sl">'+t+'<div class="bar"><i'+(i===0?' id="ib"':'')+' style="height:'+(i===0?Math.round((INTRO_SEC-il)/INTRO_SEC*100):0)+'%"></i></div></div>'});
+ h+='</div><div class="main ip"><h2 style="margin:8px 0 4px">'+T("i_title")+'</h2><p class="mut">'+T("i_p",Math.round(INTRO_SEC/60),TOTAL/60)+'</p>'+
+ '<div class="warn">'+T("i_content",SN[UI].map(function(s,i){return s+' ('+T("pk_cnt",cnt[i])+')'}).join(" · "),Q.length)+'</div>'+
+ '<h3>'+T("i_h1")+'</h3><ul>'+T("i_list1")+'</ul>'+
+ '<h3>'+T("i_h2")+'</h3><div class="ins">'+insT({s:0},UI)+'</div><div class="q">「ありがとう」の いみは なんですか。</div>'+PO[UI].map(function(t,i){return '<button class="opt" data-p="'+i+'">'+t+'</button>'}).join("")+'<button class="bt" id="pf">'+T("i_pflag")+'</button> <span class="mut" id="pr"></span>'+
+ '<h3>'+T("i_h3")+'</h3><p>'+T("i_snd")+'</p>'+(ia?'<audio controls src="'+ia+'" style="width:100%;max-width:420px"></audio>':'<button class="pl" id="ps">'+T("i_play")+'</button>')+' <span class="mut" id="pt"></span>'+
+ '<h3>'+T("i_h4")+'</h3><ul>'+T("i_rules","Finish Section","Next")+'</ul>'+
+ '<p>'+(INTRO_SKIP?T("i_ready",fb,T("x_start")):'')+T("i_auto")+'</p><div class="warn" style="text-align:center"><b>'+T("i_sup_t")+'</b><br>'+T("i_sup_p",OWN.split("|")[0],su?T("i_sup_s"):"")+(su?'<div class="row" style="justify-content:center"><a class="btn pri" href="'+esc(su)+'" target="_blank" rel="noopener">'+T("i_sup_b")+'</a></div>':'')+'</div><p class="wm">© '+OWN.split("|")[2]+' '+OWN.split("|")[0]+' · '+T("wm")+'</p></div></div>'+
+ '<div class="bot"><div><button class="ic" id="gr" title="'+T("x_theme")+'">⚙</button></div><div>'+(INTRO_SKIP?'<button class="bt" id="st">'+T("x_start")+' ›</button>':'<span style="color:#fff">'+T("x_autostart")+'</span>')+'</div></div>';
  app.innerHTML=h;window.scrollTo(0,0);
- [].forEach.call(app.querySelectorAll("[data-p]"),function(b){b.onclick=function(){[].forEach.call(app.querySelectorAll("[data-p]"),function(x){x.classList.remove("on")});b.classList.add("on");document.getElementById("pr").textContent=b.dataset.p==="0"?"Benar. Ini hanya contoh dan tidak dinilai.":"Ini hanya contoh dan tidak dinilai. Jawaban yang benar: Terima kasih."}});
+ [].forEach.call(app.querySelectorAll("[data-p]"),function(b){b.onclick=function(){[].forEach.call(app.querySelectorAll("[data-p]"),function(x){x.classList.remove("on")});b.classList.add("on");document.getElementById("pr").textContent=b.dataset.p==="0"?T("i_ok"):T("i_ng",PO[UI][0])}});
  var pf=document.getElementById("pf");pf.onclick=function(){pf.classList.toggle("fo")};
- var ps=document.getElementById("ps");if(ps){var st=0,lb=function(){ps.textContent=st===1?"⏸ Jeda":st===2?"▶ Lanjutkan":"▶ Putar contoh suara"};ps.onclick=function(){var m=document.getElementById("pt");if(!window.speechSynthesis){m.textContent="Browser ini tidak mendukung suara. Coba browser lain.";return}if(st===1){speechSynthesis.pause();st=2}else if(st===2){speechSynthesis.resume();st=1}else{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance("これは おんせいの テストです。ヘッドホンの おとが ちょうどいい おおきさか たしかめてください。");u.lang="ja-JP";u.rate=.9;u.onend=function(){st=0;lb()};speechSynthesis.speak(u);st=1;m.textContent="Jika tidak terdengar, periksa volume atau headphone."}lb()}}
+ var ps=document.getElementById("ps");if(ps){var st=0,lb=function(){ps.textContent=st===1?T("i_pause"):st===2?T("i_resume"):T("i_play")};ps.onclick=function(){var m=document.getElementById("pt");if(!window.speechSynthesis){m.textContent=T("i_nosp");return}if(st===1){speechSynthesis.pause();st=2}else if(st===2){speechSynthesis.resume();st=1}else{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance("これは おんせいの テストです。ヘッドホンの おとが ちょうどいい おおきさか たしかめてください。");u.lang="ja-JP";u.rate=.9;u.onend=function(){st=0;lb()};speechSynthesis.speak(u);st=1;m.textContent=T("i_chk")}lb()}}
  document.getElementById("gr").onclick=theme;
  if(INTRO_SKIP){document.getElementById("sg").onclick=askIntro;document.getElementById("st").onclick=askIntro}}
 function nextSec(){var n=sec+1;while(n<4&&!idx(n).length)n++;if(n>3){finish();return}sec=n;cur=0;lg=0;if(au)au.pause();if(window.speechSynthesis)speechSynthesis.cancel();exam();window.scrollTo(0,0)}
-function exam(){closeM();var L=idx(sec),qi=L[cur],q=Q[qi],lk=sec===2&&!aOn(),last=!(idx(sec+1).length||idx(sec+2).length||idx(sec+3).length),I=(q.s===0&&(q.pic||q.img))?PICI:INS[q.s];
+function exam(){scr="exam";closeM();var L=idx(sec),qi=L[cur],q=Q[qi],lk=sec===2&&!aOn(),last=!(idx(sec+1).length||idx(sec+2).length||idx(sec+3).length),I=(q.s===0&&(q.pic||q.img))?PICI:INS[q.s];
  var h='<div class="top"><div><b>Question:</b> '+(cur+1)+'<br><b>Section:</b> '+SEC[sec]+(aOn()?' <span class="aob">MODE PERIKSA</span>':'')+'</div><div class="clk"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="none" stroke="#fff" stroke-width="3"/><path d="M15 7v8l5 3" stroke="#fff" stroke-width="3" fill="none"/></svg><div>Time Remaining<br><span id="t">'+fmt(left)+'</span></div></div><button class="fin" id="sg">Finish Section</button></div>'+
  '<div class="gb"><span><b>Test:</b> Japan Foundation Test for Basic Japanese</span><span><b>Candidate:</b> '+esc(cand.name)+'</span></div><div class="mid"><div class="side">';
  ["intro","Scri…","Co…","List…","Rea…"].forEach(function(t,i){var f=100;if(i>0){var SL=idx(i-1),dn=SL.filter(function(g){return ans[g]>=0}).length;f=SL.length?Math.round(dn/SL.length*100):0}h+='<div class="sl">'+t+'<div class="bar"><i style="height:'+f+'%"></i></div></div>'});
@@ -574,26 +725,28 @@ function exam(){closeM();var L=idx(sec),qi=L[cur],q=Q[qi],lk=sec===2&&!aOn(),las
   var o=modal('<b>Finish Section?</b><p>'+(un?un+' soal belum dijawab. ':'Semua soal sudah dijawab. ')+(last?'Ujian akan diakhiri dan skor ditampilkan.':'Anda <b>tidak dapat kembali</b> ke section ini.')+'</p>'+(last?'':'<p class="mut">Are you sure? You cannot return to this section.</p>')+'<div class="row"><button class="btn pri" id="y">Yes</button><button class="btn" id="n">Cancel</button></div>');
   o.querySelector("#y").onclick=nextSec;o.querySelector("#n").onclick=closeM};
  if(lk&&!lkSeen){lkSeen=true;lkNote()}}
-function finish(){clearInterval(tm);closeM();if(au)au.pause();if(window.speechSynthesis)speechSynthesis.cancel();
+function finish(keep){scr="fin";clearInterval(tm);closeM();if(au)au.pause();if(window.speechSynthesis)speechSynthesis.cancel();
  var tot=0,sc=SEC.map(function(){return [0,0]});Q.forEach(function(q,i){sc[q.s][1]++;if(ans[i]===q.a){tot++;sc[q.s][0]++}});
  var score=Math.round(MINS+tot/Q.length*(MAXS-MINS)),lvl="Below A1";LV.some(function(v){if(score>=v[0]){lvl=v[1];return true}});
  var d=new Date(),ds=d.getFullYear()+"/"+p2(d.getMonth()+1)+"/"+p2(d.getDate());window.__res={score:score,lvl:lvl,tot:tot,n:Q.length,ds:ds,pcs:SEC.map(function(s,i){return sc[i][1]?Math.round(sc[i][0]/sc[i][1]*100):0})};
  function R(a,b,v){return '<tr><td><b>'+a+'</b><br><b style="font-size:.72rem">'+b+'</b></td><td>: '+v+'</td></tr>'}
  function P(v){return (v-MINS)/(MAXS-MINS)*100}
- var h='<div style="padding:12px"><div class="cert"><div class="ct">国際交流基金日本語基礎テスト 判定結果通知書</div><div class="cs">Japan Foundation Test for Basic Japanese Notification of Assessment Results</div><div class="stamp">SIMULASI LATIHAN, BUKAN HASIL RESMI</div><div class="ci"><div class="ph">'+(cand.photo?'<img src="'+cand.photo+'" alt="">':'Foto')+'</div><table>'+
+ var h='<div class="ulh" style="padding:12px 16px 0"><span class="mut">🌐 '+T("lang")+'</span>'+ulb()+'</div><div style="padding:12px"><div class="cert"><div class="ct">国際交流基金日本語基礎テスト 判定結果通知書</div><div class="cs">Japan Foundation Test for Basic Japanese Notification of Assessment Results</div><div class="stamp">'+T("f_stamp")+'</div><div class="ci"><div class="ph">'+(cand.photo?'<img src="'+cand.photo+'" alt="">':'Foto')+'</div><table>'+
  R("受験番号","Registration Number",cand.reg)+R("氏名","Name",esc(cand.name))+R("国籍","Nationality","Indonesia")+R("性別","Sex",cand.sx)+R("受験地","Test Location","Indonesia (Simulasi)")+R("受験日","Test Date ("+"yyyy/mm/dd)",ds)+'</table></div>'+
- '<div class="sc"><div class="sg"><div><div><b>総合得点:</b> &nbsp;<b class="n">'+score+'</b><br><span class="sm">Total Score</span></div><div style="margin-top:8px"><b>判定結果:</b> &nbsp;<b class="n" style="font-size:1.2rem">'+lvl+'</b><br><span class="sm">Assessment Results</span></div></div><div class="sm"><b>得点範囲:</b> '+MINS+'-'+MAXS+'<br>Range of Scores<br><b>判定基準点</b> A1: 145, A2.1: 175, A2.2(A2): 200<br>Passing Score</div></div>'+
+ '<div class="sc"><div class="sg"><div><div><b>総合得点:</b> &nbsp;<b class="n">'+score+'</b><br><span class="sm">Total Score</span></div><div style="margin-top:8px"><b>判定結果:</b> &nbsp;<b class="n lv">'+lvl+'</b><br><span class="sm">Assessment Results</span></div></div><div class="sm"><b>得点範囲:</b> '+MINS+'-'+MAXS+'<br>Range of Scores<br><b>判定基準点</b> A1: 145, A2.1: 175, A2.2(A2): 200<br>Passing Score</div></div>'+
  '<div class="scale"><div class="gbar"></div>';
  [[10,""],[145,"A1"],[175,"A2.1"],[200,"A2.2(A2)"],[250,""]].forEach(function(t){h+='<div class="tk" style="left:'+P(t[0])+'%"></div><div class="tl" style="left:'+P(t[0])+'%">'+t[0]+'<br><b>'+t[1]+'</b></div>'});
  h+='<div class="mk" style="left:'+P(score)+'%"></div><div class="ml" style="left:'+P(score)+'%">'+score+'</div></div>'+
  '<div><b>セクション毎の正答率:</b><br><span class="sm">Percentage of Correct Answers for Each Section</span></div>';
  SEC.forEach(function(s,i){var pc=sc[i][1]?Math.round(sc[i][0]/sc[i][1]*100):0;h+='<div class="sr"><div class="sn"><b>'+SJP[i]+'</b><br>'+s+'</div><div class="sb"><div class="pc" style="left:'+pc+'%">'+pc+'%</div><div class="dt" style="left:'+pc+'%"></div></div></div>'});
- h+='</div><p style="text-align:center;font-size:.85rem" class="mut">Benar '+tot+' dari '+Q.length+' soal</p></div><div class="row" style="justify-content:center"><button class="btn pri" id="rb">Lihat Pembahasan ↓</button><button class="btn" id="im">🖼 Simpan Gambar</button><button class="btn hb" id="re">← Kembali ke Beranda</button></div></div><div class="rvw" id="rvw"><h2>Pembahasan soal</h2><div class="rtabs" id="rt">'+SEC.map(function(s,i){return '<button type="button" class="rtab" data-s="'+i+'">'+TN[i]+' <small>'+sc[i][0]+'/'+sc[i][1]+'</small></button>'}).join("")+'</div><label class="rwr"><input type="checkbox" id="rw"> Tampilkan hanya yang salah / belum dijawab</label>';
- var rn=[0,0,0,0];Q.forEach(function(q,i){var u=ans[i],c=u===q.a;rn[q.s]++;h+='<div class="rv" data-s="'+q.s+'" data-w="'+(c?0:1)+'"><span class="tag">'+SEC[q.s]+'</span><div class="qn">Soal '+rn[q.s]+' · <span class="'+(c?'good':'wrong')+'">'+(c?'Benar ✔':u<0?'Tidak dijawab ✘':'Salah ✘')+'</span></div>'+body(q)+(q.audio?'<div class="mut">Naskah audio: '+esc(q.audio)+'</div>':'')+'<div>Jawaban Anda: <span class="'+(c?'good':'wrong')+'">'+(u<0?'(kosong)':oh(q.o[u]))+'</span></div>'+(c?'':'<div>Jawaban benar: <b class="good">'+oh(q.o[q.a])+'</b></div>')+'<div class="ex">'+rt(q.e)+'</div></div>'});
- app.innerHTML=h+'</div>';window.scrollTo(0,0);
- var ts=0,zz;for(zz=0;zz<4;zz++){if(sc[zz][0]<sc[zz][1]){ts=zz;break}}
- function rsh(){var wo=document.getElementById("rw").checked;[].forEach.call(document.querySelectorAll("#rvw .rv"),function(e){e.style.display=(+e.dataset.s===ts&&(!wo||e.dataset.w==="1"))?"":"none"});[].forEach.call(document.querySelectorAll("#rt .rtab"),function(b){b.classList.toggle("on",+b.dataset.s===ts)})}
- [].forEach.call(document.querySelectorAll("#rt .rtab"),function(b){b.onclick=function(){ts=+b.dataset.s;rsh()}});document.getElementById("rw").onchange=rsh;rsh();
+ h+='</div><p style="text-align:center;font-size:.85rem" class="mut">'+T("f_corr",tot,Q.length)+'</p></div><div class="row" style="justify-content:center"><button class="btn pri" id="rb">'+T("f_rb")+'</button><button class="btn" id="im">'+T("f_save")+'</button><button class="btn hb" id="re">'+T("f_home")+'</button></div></div><div class="rvw" id="rvw"><h2>'+T("f_rt")+'</h2><p class="mut" style="margin:0 0 6px">'+T("f_pickseg")+'</p><div class="rtabs" id="rt">'+SEC.map(function(s,i){return '<button type="button" class="rtab" data-s="'+i+'">'+TNL[UI][i]+' <small>'+sc[i][0]+'/'+sc[i][1]+'</small></button>'}).join("")+'</div><label class="rwr"><input type="checkbox" id="rw"> '+T("f_only")+'</label>';
+ var rn=[0,0,0,0];Q.forEach(function(q,i){var u=ans[i],c=u===q.a;rn[q.s]++;h+='<div class="rv" data-s="'+q.s+'" data-w="'+(c?0:1)+'"><span class="tag">'+sn(q.s)+'</span><div class="qn">'+T("f_qn",rn[q.s])+' · <span class="'+(c?'good':'wrong')+'">'+(c?T("f_ok"):u<0?T("f_no"):T("f_bad"))+'</span></div>'+body(q)+(q.audio?'<div class="mut">'+T("f_script",esc(q.audio))+'</div>':'')+'<div>'+T("f_you")+'<span class="'+(c?'good':'wrong')+'">'+(u<0?T("f_blank"):oh(q.o[u]))+'</span></div>'+(c?'':'<div>'+T("f_right")+'<b class="good">'+oh(q.o[q.a])+'</b></div>')+'<div class="ex">'+rt(q.e)+'</div></div>'});
+ app.innerHTML=h+'</div>';if(!keep)window.scrollTo(0,0);
+ if(!keep){var zz;rvTs=-1;for(zz=0;zz<4;zz++){if(sc[zz][0]<sc[zz][1]){rvTs=zz;break}}if(rvTs<0){rvTs=0;for(zz=0;zz<4;zz++){if(sc[zz][1]){rvTs=zz;break}}}rvW=false}
+ document.getElementById("rw").checked=rvW;
+ function rsh(){var wo=document.getElementById("rw").checked;rvW=wo;[].forEach.call(document.querySelectorAll("#rvw .rv"),function(e){e.style.display=(+e.dataset.s===rvTs&&(!wo||e.dataset.w==="1"))?"":"none"});[].forEach.call(document.querySelectorAll("#rt .rtab"),function(b){b.classList.toggle("on",+b.dataset.s===rvTs)})}
+ [].forEach.call(document.querySelectorAll("#rt .rtab"),function(b){b.onclick=function(){rvTs=+b.dataset.s;rsh();document.getElementById("rvw").scrollIntoView({behavior:"smooth"})}});document.getElementById("rw").onchange=rsh;rsh();
+ bindUl(app);
  document.getElementById("im").onclick=saveImg;
  document.getElementById("re").onclick=home;document.getElementById("rb").onclick=function(){document.getElementById("rvw").scrollIntoView({behavior:"smooth"})}}
 home();
@@ -624,36 +777,36 @@ function drawCert(done){
  var r=window.__res;if(!r){toast("Data hasil belum tersedia");return}
  var S=2,W=1000,Hh=1330,cv=document.createElement("canvas");cv.width=W*S;cv.height=Hh*S;var c=cv.getContext("2d");if(!c){toast("Browser tidak mendukung simpan gambar");return}
  c.scale(S,S);var F='"Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo","Segoe UI",system-ui,sans-serif';
- function tx(t,x,y,sz,w,col,al){c.font=(w?"bold ":"")+sz+"px "+F;c.fillStyle=col||"#111";c.textAlign=al||"left";c.textBaseline="alphabetic";c.fillText(t,x,y)}
+ function tx(t,x,y,sz,w,col,al,mw){c.font=(w?"bold ":"")+sz+"px "+F;if(mw){while(c.measureText(t).width>mw&&sz>9){sz--;c.font=(w?"bold ":"")+sz+"px "+F}}c.fillStyle=col||"#111";c.textAlign=al||"left";c.textBaseline="alphabetic";c.fillText(t,x,y)}
  function P(v){return 80+(v-10)/240*840}
  c.fillStyle="#fff";c.fillRect(0,0,W,Hh);c.strokeStyle="#cfcfcf";c.lineWidth=2;c.strokeRect(1,1,W-2,Hh-2);
  tx("国際交流基金日本語基礎テスト 判定結果通知書",W/2,62,30,1,"#111","center");
  tx("Japan Foundation Test for Basic Japanese Notification of Assessment Results",W/2,96,19,0,"#111","center");
- c.strokeStyle="#b91c1c";c.lineWidth=2;c.strokeRect(300,118,400,34);tx("SIMULASI LATIHAN, BUKAN HASIL RESMI",W/2,142,17,1,"#b91c1c","center");
+ c.font="bold 17px "+F;var sw=Math.min(W-80,c.measureText(T("f_stamp")).width+36);c.strokeStyle="#b91c1c";c.lineWidth=2;c.strokeRect((W-sw)/2,118,sw,34);tx(T("f_stamp"),W/2,142,17,1,"#b91c1c","center",sw-20);
  var ph=function(img){
   c.fillStyle="#e5e7eb";c.fillRect(50,185,180,320);
   if(img){var iw=img.width,ih=img.height,tr=180/320,sr=iw/ih,sx=0,sy=0,sw=iw,sh=ih;if(sr>tr){sw=ih*tr;sx=(iw-sw)/2}else{sh=iw/tr;sy=(ih-sh)/2}c.drawImage(img,sx,sy,sw,sh,50,185,180,320)}else tx("Foto",140,350,22,0,"#888","center");
   var rows=[["受験番号","Registration Number",cand.reg],["氏名","Name",cand.name],["国籍","Nationality","Indonesia"],["性別","Sex",cand.sx],["受験地","Test Location","Indonesia (Simulasi)"],["受験日","Test Date (yyyy/mm/dd)",r.ds]];
   rows.forEach(function(w,i){var y=205+i*54;tx(w[0],280,y,18,1);tx(w[1],280,y+19,13,1);tx(": "+w[2],560,y+8,18,0)});
   c.strokeStyle="#cccccc";c.lineWidth=3;c.strokeRect(40,540,920,690);
-  tx("総合得点:",70,592,20,1);tx(String(r.score),250,596,46,1);tx("Total Score",70,616,14,0);
-  tx("判定結果:",70,670,20,1);tx(r.lvl,250,672,32,1);tx("Assessment Results",70,694,14,0);
-  tx("得点範囲: 10-250",620,590,16,1);tx("Range of Scores",620,610,13,0);
-  tx("判定基準点 A1: 145, A2.1: 175, A2.2(A2): 200",620,646,16,1);tx("Passing Score",620,666,13,0);
+ tx("総合得点:",70,592,20,1);tx(String(r.score),230,594,38,1);tx("Total Score",70,616,14,0);
+ tx("判定結果:",70,670,20,1);tx(r.lvl,230,672,28,1,"#111","left",270);tx("Assessment Results",70,694,14,0);
+ tx("得点範囲: 10-250",540,590,16,1,"#111","left",390);tx("Range of Scores",540,610,13,0);
+ tx("判定基準点",540,646,16,1);tx("A1: 145 · A2.1: 175 · A2.2(A2): 200",540,668,15,1,"#111","left",390);tx("Passing Score",540,688,13,0);
   var g=c.createLinearGradient(80,0,920,0);g.addColorStop(0,"#fbe8f2");g.addColorStop(.5625,"#e8408a");g.addColorStop(.6875,"#f5b01f");g.addColorStop(.7917,"#f2d21a");g.addColorStop(1,"#9ccf1c");
   c.fillStyle=g;c.fillRect(80,790,840,16);
   [[10,""],[145,"A1"],[175,"A2.1"],[200,"A2.2(A2)"],[250,""]].forEach(function(t){var x=P(t[0]);c.fillStyle="#111";c.fillRect(x-1,785,2,26);tx(String(t[0]),x,836,15,0,"#111","center");if(t[1])tx(t[1],x,856,15,1,"#111","center")});
   var mx=P(r.score);c.beginPath();c.arc(mx,798,11,0,6.283);c.fillStyle="#f59e0b";c.fill();c.lineWidth=3;c.strokeStyle="#fff";c.stroke();tx(String(r.score),mx,766,19,1,"#111","center");
   tx("セクション毎の正答率:",70,920,18,1);tx("Percentage of Correct Answers for Each Section",70,942,14,0);
   SEC.forEach(function(s,i){var y=1000+i*50,pc=r.pcs[i];tx(SJP[i],70,y,17,1);tx(s,70,y+20,14,0);c.fillStyle="#d9d9d9";c.fillRect(340,y-8,570,16);var dx=340+570*pc/100;c.beginPath();c.arc(dx,y,9,0,6.283);c.fillStyle="#f59e0b";c.fill();c.lineWidth=2;c.strokeStyle="#fff";c.stroke();tx(pc+"%",dx,y-16,14,1,"#111","center")});
-  tx("Benar "+r.tot+" dari "+r.n+" soal",W/2,1262,16,0,"#555","center");
+ tx(T("f_corr",r.tot,r.n),W/2,1262,16,0,"#555","center",900);
   tx("© "+OWN.split("|")[2]+" "+OWN.split("|")[0]+" · Simulasi JFT-Basic A2",W/2,1300,13,0,"#888","center");
   done(cv)};
  if(cand.photo){var im=new Image();im.onload=function(){ph(im)};im.onerror=function(){ph(null)};im.src=cand.photo}else ph(null)}
 function saveImg(){
- drawCert(function(cv){cv.toBlob(function(b){if(!b){toast("Gagal membuat gambar");return}
+ drawCert(function(cv){cv.toBlob(function(b){if(!b){toast(T("s_err"));return}
   var u=URL.createObjectURL(b),nm="hasil-simulasi-jft-"+String(cand.reg||"")+".png";
-  var o=modal('<b>Simpan gambar hasil ujian</b><img src="'+u+'" alt="Hasil ujian" style="max-width:100%;max-height:56vh;display:block;margin:10px auto;border:1px solid var(--mut)"><div class="row"><a class="btn pri" id="dl" href="'+u+'" download="'+nm+'">⬇ Unduh PNG</a><button class="btn" id="c">Tutup</button></div><p class="mut" style="font-size:.85rem">Di HP: jika tidak terunduh, tekan lama pada gambar lalu pilih simpan gambar.</p>');
+  var o=modal('<b>'+T("s_t")+'</b><img src="'+u+'" alt="Hasil ujian" style="max-width:100%;max-height:56vh;display:block;margin:10px auto;border:1px solid var(--mut)"><div class="row"><a class="btn pri" id="dl" href="'+u+'" download="'+nm+'">'+T("s_dl")+'</a><button class="btn" id="c">'+T("x_close")+'</button></div><p class="mut" style="font-size:.85rem">'+T("s_note")+'</p>');
   o.querySelector("#c").onclick=function(){closeM();setTimeout(function(){URL.revokeObjectURL(u)},500)}},"image/png")})}
 // ===== Lagu menu awal (diatur di Mode Admin, Intro & lagu menu) =====
 function musBlock(mu,cf){var v=Math.round((cf.menuVol==null?.5:+cf.menuVol)*100);

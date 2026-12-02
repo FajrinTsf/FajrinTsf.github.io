@@ -292,6 +292,18 @@ a.btn{display:inline-block;text-decoration:none}
 .top .fin{order:3;margin-left:auto}
 .rtb{position:static;box-shadow:none}
 }
+
+/* ===== Desktop/komputer: timer tepat di tengah bar atas (HP tidak berubah) ===== */
+@media(min-width:641px){
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.top>div:first-child{justify-self:start}
+.top .clk{justify-self:center}
+.top .fin{margin-left:0;justify-self:end}
+}
+
+/* ===== Ajakan dukungan di halaman hasil (ringkas) ===== */
+.sup{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px auto 0;padding:8px 16px;max-width:560px;border:1px dashed var(--bd,#d9dee7);border-radius:999px;font-size:.85rem;color:var(--mut);text-align:center}
+.sup .btn{padding:5px 14px;font-size:.82rem;border-radius:999px}
 </style>
 </head>
 <body>
@@ -456,6 +468,9 @@ var D={
 "i_sup_p":["Simulasi ini dibuat gratis oleh <b>{0}</b>. Jika terbantu, dukung dengan membagikannya ke teman belajar{1}.","このシミュレーションは<b>{0}</b>が無料で作成しました。役に立ったら、勉強仲間にシェアして応援してください{1}。","This simulation was made for free by <b>{0}</b>. If it helped you, support it by sharing it with your study friends{1}."],
 "i_sup_s":[" atau lewat tombol berikut","（または下のボタンからでも）"," or via the button below"],
 "i_sup_b":["💚 Dukung pembuat","💚 作者を応援","💚 Support the creator"],
+"f_sup_t":["Suka simulasi ini? Dukung pembuatnya 💚","このシミュレーションが役に立ったら、作者を応援してください 💚","Enjoyed this simulation? Support its creator 💚"],
+"f_sup_n":["Suka simulasi ini? Bagikan ke teman belajar 💚","このシミュレーションが役に立ったら、勉強仲間にシェアしてください 💚","Enjoyed this simulation? Share it with your study friends 💚"],
+"f_sup_b":["Dukung","応援する","Support"],
 "f_stamp":["SIMULASI LATIHAN, BUKAN HASIL RESMI","練習シミュレーション・公式結果ではありません","PRACTICE SIMULATION, NOT AN OFFICIAL RESULT"],
 "f_corr":["Benar {0} dari {1} soal","{1}問中{0}問正解","{0} of {1} questions correct"],
 "f_rb":["Lihat Pembahasan ↓","解説を見る ↓","View Review ↓"],
@@ -689,6 +704,7 @@ function introCfg(){var cf=M.d["cfg/main"]||{},au=bl(cf.introAud),mu=bl(cf.menuA
  o.querySelector("#ok").onclick=function(){var u=sv.value.trim();if(u&&!/^https?:\/\//i.test(u)){toast("Link harus diawali https://");return}cfgSet({supportUrl:u}).then(function(){toast("Tersimpan");closeM()}).catch(er)}}
 function endIntro(){if(!intro)return;intro=false;closeM();[].forEach.call(document.querySelectorAll("audio"),function(a){a.pause()});if(window.speechSynthesis)speechSynthesis.cancel();sec=0;while(sec<3&&!idx(sec).length)sec++;cur=0;lg=0;left=TOTAL;exam();window.scrollTo(0,0)}
 function askIntro(){var o=modal('<b>'+T("x_fq")+'</b><p>'+T("ai_p",TOTAL/60)+'</p><div class="row"><button class="btn pri" id="y">'+T("x_yes")+'</button><button class="btn" id="n">'+T("x_cancel")+'</button></div>');o.querySelector("#n").onclick=closeM;o.querySelector("#y").onclick=endIntro}
+function supHtml(){var cf=M.d["cfg/main"]||{},su=/^https?:\/\//i.test(cf.supportUrl||"")?cf.supportUrl:"";return '<div class="sup"><span>'+T(su?"f_sup_t":"f_sup_n")+'</span>'+(su?'<a class="btn pri" href="'+esc(su)+'" target="_blank" rel="noopener">'+T("f_sup_b")+'</a>':'')+'</div>'}
 function introView(){scr="intro";closeM();var cf=M.d["cfg/main"]||{},ia=bl(cf.introAud),su=/^https?:\/\//i.test(cf.supportUrl||"")?cf.supportUrl:"",cnt=SEC.map(function(s,i){return idx(i).length}),fb=T("x_fin"),nx=T("x_next").replace(/ ›$/,"");
  var h='<div class="top"><div><b>'+T("x_sec")+'</b> '+T("i_sec")+'</div><div class="clk">'+CLK+'<div>'+T("x_time")+'<br><span id="t">'+fmt(il)+'</span></div></div>'+(INTRO_SKIP?'<button class="fin" id="sg">'+fb+'</button>':'')+'</div>'+
  '<div class="gb"><span><b>'+T("x_test")+'</b> '+T("tn")+'</span><span><b>'+T("x_cand")+'</b> '+esc(cand.name)+'</span></div><div class="mid"><div class="side">';
@@ -749,7 +765,7 @@ function finish(keep){scr="fin";clearInterval(tm);closeM();if(au)au.pause();if(w
  h+='<div class="mk" style="left:'+P(score)+'%"></div><div class="ml" style="left:'+P(score)+'%">'+score+'</div></div>'+
  '<div><b>セクション毎の正答率:</b><br><span class="sm">Percentage of Correct Answers for Each Section</span></div>';
  SEC.forEach(function(s,i){var pc=sc[i][1]?Math.round(sc[i][0]/sc[i][1]*100):0;h+='<div class="sr"><div class="sn"><b>'+SJP[i]+'</b><br>'+s+'</div><div class="sb"><div class="pc" style="left:'+pc+'%">'+pc+'%</div><div class="dt" style="left:'+pc+'%"></div></div></div>'});
- h+='</div><p style="text-align:center;font-size:.85rem" class="mut">'+T("f_corr",tot,Q.length)+'</p></div><div class="row" style="justify-content:center"><button class="btn pri" id="rb">'+T("f_rb")+'</button><button class="btn" id="im">'+T("f_save")+'</button><button class="btn hb" id="re">'+T("f_home")+'</button></div></div><div class="rvw" id="rvw"><h2>'+T("f_rt")+'</h2><p class="mut" style="margin:0 0 6px">'+T("f_pickseg")+'</p><div class="rtabs" id="rt">'+SEC.map(function(s,i){return '<button type="button" class="rtab" data-s="'+i+'">'+TNL[UI][i]+' <small>'+sc[i][0]+'/'+sc[i][1]+'</small></button>'}).join("")+'</div><label class="rwr"><input type="checkbox" id="rw"> '+T("f_only")+'</label>';
+ h+='</div><p style="text-align:center;font-size:.85rem" class="mut">'+T("f_corr",tot,Q.length)+'</p></div><div class="row" style="justify-content:center"><button class="btn pri" id="rb">'+T("f_rb")+'</button><button class="btn" id="im">'+T("f_save")+'</button><button class="btn hb" id="re">'+T("f_home")+'</button></div>'+supHtml()+'</div><div class="rvw" id="rvw"><h2>'+T("f_rt")+'</h2><p class="mut" style="margin:0 0 6px">'+T("f_pickseg")+'</p><div class="rtabs" id="rt">'+SEC.map(function(s,i){return '<button type="button" class="rtab" data-s="'+i+'">'+TNL[UI][i]+' <small>'+sc[i][0]+'/'+sc[i][1]+'</small></button>'}).join("")+'</div><label class="rwr"><input type="checkbox" id="rw"> '+T("f_only")+'</label>';
  var rn=[0,0,0,0];Q.forEach(function(q,i){var u=ans[i],c=u===q.a;rn[q.s]++;h+='<div class="rv" data-s="'+q.s+'" data-w="'+(c?0:1)+'"><span class="tag">'+sn(q.s)+'</span><div class="qn">'+T("f_qn",rn[q.s])+' · <span class="'+(c?'good':'wrong')+'">'+(c?T("f_ok"):u<0?T("f_no"):T("f_bad"))+'</span></div>'+body(q)+(q.audio?'<div class="mut">'+T("f_script",esc(q.audio))+'</div>':'')+'<div>'+T("f_you")+'<span class="'+(c?'good':'wrong')+'">'+(u<0?T("f_blank"):oh(q.o[u]))+'</span></div>'+(c?'':'<div>'+T("f_right")+'<b class="good">'+oh(q.o[q.a])+'</b></div>')+'<div class="ex">'+rt(q.e)+'</div></div>'});
  app.innerHTML=h+'</div>';if(!keep)window.scrollTo(0,0);
  if(!keep){var zz;rvTs=-1;for(zz=0;zz<4;zz++){if(sc[zz][0]<sc[zz][1]){rvTs=zz;break}}if(rvTs<0){rvTs=0;for(zz=0;zz<4;zz++){if(sc[zz][1]){rvTs=zz;break}}}rvW=false}

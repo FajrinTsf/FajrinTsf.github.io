@@ -455,6 +455,10 @@ body:has(.intro.hm)::before{background:linear-gradient(180deg,rgba(255,244,250,.
 .admin-glass-frame .aon{max-width:min(230px,65vw);white-space:normal}
 #wov{accent-color:var(--gr)}
 @media(max-width:480px){.admin-glass-frame{padding:4px;border-radius:15px;gap:4px}.admin-glass-frame .ab{width:38px;height:38px}.hm-info{padding:0 10px}}
+
+/* foto bawaan tidak berkedip sebelum foto pilihan admin terpasang */
+body:has(.intro.hm)::before{transition:opacity .45s ease}
+html:not([data-bgok]) body:has(.intro.hm)::before{opacity:0}
 </style>
 </head>
 <body>
@@ -799,7 +803,7 @@ function exportHtml(){var emb={_u:M._u||Date.now(),d:M.d,blobs:{}};var ci=(M.d["
  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([h],{type:"text/html"}));a.download="index.html";document.body.appendChild(a);a.click();a.remove();toast("File index.html diunduh ("+Math.round(h.length/1024)+" KB)")}
 function hl(t){return String(t||"").toLowerCase().split(/[\s,]+/).map(function(x){return x.replace(/^https?:\/\//,"").replace(/[\/:].*$/,"")}).filter(Boolean)}
 function locked(){var c=M.d["cfg/main"],hs=hl(c&&c.hosts),h=location.hostname.toLowerCase();if(!hs.length||!/^https?:$/.test(location.protocol)||h==="localhost"||h==="127.0.0.1"||hs.indexOf(h)>=0)return false;app.innerHTML='<div class="intro"><h1>Salinan tidak resmi</h1><p>Halaman ini hanya boleh dibuka di alamat resmi milik '+OWN.split("|")[0]+'.</p></div>';return true}
-function init(){canAdm=true;assets=LA;setTimeout(function(){if(!pkReady){pkReady=true;renderPk()}},4000);LD.ready.then(function(){if(locked())return;db=LD;
+function init(){canAdm=true;assets=LA;setTimeout(function(){document.documentElement.setAttribute("data-bgok","1");if(!pkReady){pkReady=true;renderPk()}},4000);LD.ready.then(function(){applyHomeBg();if(locked())return;db=LD;
 LD.collection("packs").onSnapshot(function(q){pkReady=true;packs=q.docs.map(function(x){var v=x.data()||{};return {id:x.id,name:String(v.name||"Paket"),items:Array.isArray(v.items)?v.items:[],o:+v.o||0,u:+v.updated||0}}).sort(function(a,b){return a.o-b.o||a.u-b.u});renderPk()});showAdm()})}
 var app=document.getElementById("app"),ans,flag,plays,sec=0,cur=0,left=0,tm=null,lg=0,
  th=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light",cand={name:"",dob:"",sx:"Male",photo:"",reg:""};
@@ -838,7 +842,7 @@ function body(q){var h="",u=bl(q.img);if(q.pic)h+='<div class="pic">'+esc(q.pic)
 function closeM(){[].forEach.call(document.querySelectorAll(".ov"),function(o){o.remove()})}
 function modal(h){closeM();var o=document.createElement("div");o.className="ov";o.innerHTML='<div class="md">'+h+'</div>';document.body.appendChild(o);return o}
 function home(){pv=false;intro=false;dropSupportGate();unlocked=false;clearTimeout(lt);clearInterval(tm);closeM();renderHome()}
-function applyHomeBg(){var cf=M&&M.d&&M.d["cfg/main"]||{},u=bl(cf.homeBg);if(u)document.documentElement.style.setProperty("--bgimg",'url("'+u+'")');else document.documentElement.style.removeProperty("--bgimg")}
+function applyHomeBg(){var cf=M&&M.d&&M.d["cfg/main"]||{},u=bl(cf.homeBg);if(u)document.documentElement.style.setProperty("--bgimg",'url("'+u+'")');else document.documentElement.style.removeProperty("--bgimg");document.documentElement.setAttribute("data-bgok","1")}
 function renderHome(){scr="home";closeM();document.documentElement.lang=LC[UI];
  app.innerHTML='<div class="intro hm"><div class="hmw"><div class="ulh"><span class="mut">🌐 '+T("lang")+'</span>'+ulb()+'</div><header class="hero"><span class="chip">JFT-Basic A2 · CBT</span><h1>'+T("tn")+'</h1><p class="mut">'+T("h_sub")+'</p></header><section class="gc"><h2>'+T("h_data")+'</h2><div class="fm"><label>'+T("h_name")+'<input id="nm" placeholder="'+T("h_namePh")+'"></label><label>'+T("h_sex")+'<select id="sx"><option value="Male">'+T("sexM")+'</option><option value="Female">'+T("sexF")+'</option></select></label><label>'+T("h_photo")+'<input id="ph" type="file" accept="image/*"></label></div></section><section class="gc"><h2>'+T("h_pack")+'</h2><div class="pkg" id="pk"></div></section><p class="hm-info">'+T("h_warn")+'</p><div class="cta"><button class="go" id="go">'+T("h_go")+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span id="ad"></span></div><section class="hm-features" aria-label="Platform features"><div class="hm-feature"><span class="hm-feature-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 9h10M7 12h6"/></svg></span><b>CBT System</b></div><div class="hm-feature"><span class="hm-feature-icon"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span><b>HD Audio</b></div><div class="hm-feature"><span class="hm-feature-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><b>Complete Sessions</b></div><div class="hm-feature"><span class="hm-feature-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4"/></svg></span><b>Result Analytics</b></div></section><p class="wm">© 2026 BOKUTACHI · SIMULASI JFT<br>Semua Hak Dilindungi</p></div></div>';
  document.getElementById("nm").value=cand.name;document.getElementById("sx").value=cand.sx;
